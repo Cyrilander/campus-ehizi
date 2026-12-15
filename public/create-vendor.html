@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Ehizi - Create Vendor Storefront</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="marketplace.html" class="nav-link">Marketplace</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+      </div>
+    </header>
+
+    <main class="form-section">
+      <div class="form-card">
+        <h2>Create Your Vendor Storefront</h2>
+        <p class="form-subtitle">Set up your official UNIJOS student brand profile before adding products or services.</p>
+
+        <form data-create-vendor-form class="verification-form">
+          <div class="form-group">
+            <label for="vendorName">Storefront / Brand Name</label>
+            <input type="text" id="vendorName" name="name" placeholder="e.g., Amina's Design Studio" required>
+          </div>
+
+          <div class="form-group">
+            <label for="vendorCategory">Primary Category</label>
+            <select id="vendorCategory" name="category" required>
+              <option value="Tutors">Tutors</option>
+              <option value="Makeup Artists">Makeup Artists</option>
+              <option value="Photographers">Photographers</option>
+              <option value="Graphic Designers">Graphic Designers</option>
+              <option value="Hairstylists">Hairstylists</option>
+              <option value="Fashion Designers">Fashion Designers</option>
+              <option value="Fashion & Clothing">Fashion & Clothing</option>
+              <option value="Food & Snacks">Food & Snacks</option>
+              <option value="Beauty Products">Beauty Products</option>
+              <option value="Gadgets & Accessories">Gadgets & Accessories</option>
+              <option value="Books & Academic Materials">Books & Academic Materials</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="vendorPhone">Business Call Number</label>
+            <input type="tel" id="vendorPhone" name="phone" placeholder="08012345678" required>
+          </div>
+
+          <div class="form-group">
+            <label for="vendorWhatsApp">Business WhatsApp Number</label>
+            <input type="tel" id="vendorWhatsApp" name="whatsapp" placeholder="08012345678" required>
+          </div>
+
+          <div class="form-status" data-vendor-status aria-live="polite"></div>
+
+          <button type="submit" class="btn btn-primary submit-btn">Create Vendor Profile</button>
+        </form>
+
+        <div class="form-footer-link">
+          <a href="dashboard.html">&larr; Back to Dashboard</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Student Verification. Trusted Transactions. Secure Campus Marketplace.</p>
+      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+    </footer>
+  </div>
+
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="bottom-nav-item"><span>🏠</span><span>Home</span></a>
+    <a href="marketplace.html" class="bottom-nav-item"><span>🛍️</span><span>Market</span></a>
+    <a href="dashboard.html" class="bottom-nav-item" data-dashboard-bottom-link hidden><span>📊</span><span>Dashboard</span></a>
+    <!-- <a href="signup.html" class="bottom-nav-item"><span>🎓</span><span>Verify</span></a> -->
+  </nav>
+</body>
+</html>

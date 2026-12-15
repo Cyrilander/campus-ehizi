@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Ehizi - Student Signup</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- Main App Container -->
+  <div class="app-container">
+    
+    <!-- Navigation / Header -->
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <!-- <a href="signup.html" class="nav-link active">Create Student</a> -->
+        <a href="marketplace.html" class="nav-link">Marketplace</a>
+      </div>
+    </header>
+
+    <!-- Main Form Section -->
+    <main class="form-section">
+      <div class="form-card">
+        <h2>Join the Trusted Student Marketplace</h2>
+        <p class="form-subtitle">We verify every student using university credentials to keep our marketplace safe and trusted.</p>
+
+        <form data-verification-form class="verification-form">
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" name="fullName" placeholder="e.g. Amina Yusuf" required>
+          </div>
+
+          <div class="form-group">
+            <label for="matricNumber">Matric Number</label>
+            <input type="text" id="matricNumber" name="matricNumber" placeholder="e.g. UJ/2023/..." required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="faculty">Faculty</label>
+              <select id="faculty" name="faculty" required>
+                <option value="" disabled selected>Select Faculty</option>
+                <option value="Social Sciences">Social Sciences</option>
+                <option value="Natural Sciences">Natural Sciences</option>
+                <option value="Environmental Sciences">Environmental Sciences</option>
+                <option value="Medical Sciences">Medical Sciences</option>
+                <option value="Arts">Arts</option>
+                <option value="Engineering">Engineering</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="department">Department</label>
+              <input type="text" id="department" name="department" placeholder="e.g. Economics" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" placeholder="0804321..." required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">University Email Address</label>
+            <input type="email" id="email" name="email" placeholder="amina.yusuf@unijos.edu.ng" required>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Create Password</label>
+            <input type="password" id="password" name="password" placeholder="Create a secure password" minlength="6" required>
+          </div>
+
+          <!-- New element: inline feedback message target for app.js -->
+          <div class="form-status" data-verification-status aria-live="polite"></div>
+
+          <button type="submit" class="btn btn-primary submit-btn">Create Student</button>
+        </form>
+
+        <div class="form-footer-link">
+          <span>I already have an account?</span> <a href="signin.html">Sign In</a>        
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Student Verification. Trusted Transactions. Secure Campus Marketplace.</p>
+      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+    </footer>
+
+  </div>
+
+</body>
+</html>

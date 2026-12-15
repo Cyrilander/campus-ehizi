@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Ehizi — Student Verification Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="marketplace.html" class="nav-link">Marketplace</a>
+        <a href="signup.html" class="nav-link">Student Form</a>
+      </div>
+    </header>
+
+    <main class="verification-section" data-verifier-page>
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">External Student Verifier</h1>
+          <p class="section-subtitle">Confirm student credentials and mark accounts as verified</p>
+        </div>
+      </div>
+
+      <form class="verifier-form" data-verifier-form>
+        <div class="form-group">
+          <label for="verifierPasskey">Verifier Passkey</label>
+          <input
+            type="password"
+            id="verifierPasskey"
+            name="passkey"
+            placeholder="Enter verifier passkey"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="verifierName">Verifier Name / Role</label>
+          <input
+            type="text"
+            id="verifierName"
+            name="verifierName"
+            placeholder="e.g., Registry Desk — Dr. Musa"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="studentLookup">Student ID, Matric Number, or Email</label>
+          <input
+            type="text"
+            id="studentLookup"
+            name="query"
+            placeholder="e.g., UJ/22/NS/0142 or STU-2026-010"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="verificationNotes">Verification Notes (Optional)</label>
+          <input
+            type="text"
+            id="verificationNotes"
+            name="notes"
+            placeholder="e.g., Confirmed against current semester student list"
+          />
+        </div>
+
+        <p class="form-status" data-verifier-status aria-live="polite"></p>
+
+        <div class="verifier-actions">
+          <button type="button" class="btn btn-secondary" data-lookup-student>
+            Look Up Student
+          </button>
+          <button type="submit" class="btn btn-primary">
+            Approve &amp; Verify Student
+          </button>
+        </div>
+      </form>
+
+      <div class="verifier-preview" data-verifier-preview hidden></div>
+    </main>
+  </div>
+</body>
+</html>

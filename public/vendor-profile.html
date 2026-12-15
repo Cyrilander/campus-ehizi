@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Ehizi - Vendor Profile</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- Main App Container -->
+  <div class="app-container">
+    
+    <!-- Navigation / Header -->
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="signup.html" class="nav-link" data-create-student-link hidden>Create Student</a>
+        <a href="marketplace.html" class="nav-link">Marketplace</a>
+        <a class="nav-link" data-dashboard-link hidden>Dashboard</a>
+      </div>
+    </header>
+
+    <!-- Vendor Profile Section -->
+    <main class="profile-section" data-vendor-profile>
+      
+      <!-- Vendor Profile Hero Card -->
+      <div class="profile-hero-card">
+        <div class="profile-avatar-large" data-vendor-avatar></div>
+        <div class="profile-info-main">
+          <div class="profile-title-row">
+            <h1 data-vendor-name>Loading Vendor...</h1>
+            <span class="badge-verified-large" data-vendor-badge>✔ Verified Student Vendor</span>
+          </div>
+          <p class="profile-categories" data-vendor-category>Fetching category...</p>
+          
+          <div class="profile-stats-row">
+            <div class="stat-item">
+              <span class="stat-value rating-star" data-vendor-rating>★ --</span>
+              <span class="stat-label" data-vendor-reviews-label>Rating & Reviews</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-value" data-vendor-transactions>--</span>
+              <span class="stat-label">Successful Transactions</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm margin-top-15" data-delete-storefront hidden>Delete Storefront</button>
+        </div>
+      </div>
+
+      <!-- Catalog Grid: Services & Products -->
+      <div class="catalog-container">
+        
+        <!-- Services Section -->
+        <div class="catalog-category-box">
+          <h2>Services</h2>
+          <div class="catalog-item-list" data-vendor-services>
+            <p class="loading-placeholder">Loading services...</p>
+          </div>
+        </div>
+
+        <!-- Products Section -->
+        <div class="catalog-category-box">
+          <h2>Products</h2>
+          <div class="catalog-item-list" data-vendor-products>
+            <p class="loading-placeholder">Loading products...</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sticky Contact & Chat Action Bar -->
+      <div class="profile-action-bar" data-vendor-contact-actions>
+        <a href="#" class="btn btn-secondary contact-action-btn" data-vendor-call>Call Vendor</a>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary chat-vendor-btn" data-vendor-whatsapp>Chat Vendor</a>
+      </div>
+
+      <section class="owner-manage-panel" data-owner-management hidden>
+        <div class="owner-manage-header">
+          <div>
+            <!-- <span class="tag">Storefront Owner</span> -->
+            <h3>Manage Products &amp; Services</h3>
+          </div>
+        </div>
+
+        <form class="owner-add-form" data-owner-add-form>
+          <select name="type" aria-label="Listing Type"  required>
+            <option value="service">Service</option>
+            <option value="product">Product</option>
+          </select>
+          <input type="text" name="name" placeholder="Item title (e.g., Campus Delivery)" required>
+          <input type="number" name="inStock" id="inStock" min="0" placeholder="In Stock">
+          <input type="number" name="price" min="100" step="50" placeholder="Price (₦)" required>
+          <button type="submit" class="btn btn-primary btn-sm">+ Add Item</button>
+        </form>
+
+        <p class="form-status" data-owner-status aria-live="polite"></p>
+      </section>
+
+      <section class="vendor-reviews-section" data-vendor-reviews-section>
+        <div class="section-header">
+          <h2>Customer Reviews</h2>
+        </div>
+
+        <div class="reviews-list" data-vendor-reviews-list>
+          <!-- Populated by initVendorProfilePage() -->
+        </div>
+
+        <form class="review-form" data-vendor-review-form>
+          <h3>Leave a Review</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reviewerName">Your Name</label>
+              <input type="text" id="reviewerName" name="reviewerName" placeholder="e.g., Amina Yusuf">
+            </div>
+
+            <div class="form-group">
+              <label for="reviewRating">Rating</label>
+              <select id="reviewRating" name="rating" required>
+                <option value="5">★★★★★</option>
+                <option value="4">★★★★☆</option>
+                <option value="3">★★★☆☆</option>
+                <option value="2">★★☆☆☆</option>
+                <option value="1">★☆☆☆☆</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reviewComment">Review</label>
+            <textarea id="reviewComment" name="comment" rows="3" placeholder="Share your experience with this vendor..." required></textarea>
+          </div>
+
+          <p class="form-status margin-top-10" style="margin-bottom: 0px;" data-review-status aria-live="polite"></p>
+          <button type="submit" class="btn btn-primary btn-sm margin-top-15" >Submit Review</button>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Building Trust Through Reputation. Verified Student Vendors & Customer Reviews.</p>
+      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+    </footer>
+
+  </div>
+
+  <!-- New Element: Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="bottom-nav-item">
+      <span>🏠</span>
+      <span>Home</span>
+    </a>
+    <a href="marketplace.html" class="bottom-nav-item">
+      <span>🛍️</span>
+      <span>Market</span>
+    </a>
+    <a class="bottom-nav-item" data-student-bottom-link>
+      <span>📊</span>
+      <span data-student-bottom-link-text></span>
+    </a>
+    <!-- <a href="signup.html" class="bottom-nav-item">
+      <span>🎓</span>
+      <span>Verify</span>
+    </a> -->
+  </nav>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Ehizi — Student Profile &amp; Settings</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    try {
+      if (localStorage.getItem("campusEhiziStudent")) {
+        document.documentElement.dataset.signedIn = "true";
+      }
+    } catch (e) {}
+  </script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <!-- <a href="marketplace.html" class="nav-link">Marketplace</a> -->
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <!-- <a href="signup.html" class="nav-link" data-verification-link>Verification</a> -->
+        <!-- <a href="signin.html" class="nav-link sign-in-link">Sign In</a> -->
+      </div>
+    </header>
+
+    <main class="student-profile-section" data-student-profile-page>
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Student Profile &amp; Settings</h1>
+          <p class="section-subtitle">Manage your student details and account preferences</p>
+        </div>
+      </div>
+
+      <div class="empty-state" data-signed-out-notice hidden>
+        <p>You need to sign in before editing your student profile.</p>
+        <a href="signin.html" class="btn btn-primary btn-sm">Go to Sign In</a>
+      </div>
+
+      <form class="student-settings-form" data-student-profile-form hidden>
+        <div class="profile-meta-banner" data-student-meta></div>
+
+        <div class="form-group">
+          <label for="studentFullName">Full Name</label>
+          <input type="text" id="studentFullName" name="fullName" required />
+        </div>
+
+        <div class="form-group">
+          <label for="studentPhone">Phone Number</label>
+          <input type="tel" id="studentPhone" name="phone" placeholder="e.g., 08012345678" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentDepartment">Department</label>
+          <input type="text" id="studentDepartment" name="department" placeholder="e.g., Computer Science" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentLevel">Level</label>
+          <select id="studentLevel" name="level">
+            <option value="">Select level</option>
+            <option value="100L">100L</option>
+            <option value="200L">200L</option>
+            <option value="300L">300L</option>
+            <option value="400L">400L</option>
+            <option value="500L">500L</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="studentBio">Bio / Campus Notes</label>
+          <textarea id="studentBio" name="bio" rows="4" placeholder="Short note about you or your campus schedule"></textarea>
+        </div>
+
+        <p class="form-status" data-student-profile-status aria-live="polite"></p>
+
+        <div class="profile-form-actions">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <a href="dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Ehizi - Order Details & OPay Checkout</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- Main App Container -->
+  <div class="app-container">
+    
+    <!-- Navigation / Header -->
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="marketplace.html" class="nav-link">Marketplace</a>
+        <a href="dashboard.html" class="nav-link" data-dashboard-link hidden>Dashboard</a>
+      </div>
+    </header>
+
+    <!-- Order & Checkout Section -->
+    <main class="checkout-section">
+      <form class="checkout-grid booking-form" data-order-form>
+        
+        <!-- Left Column: Booking Details Form -->
+        <div class="checkout-card">
+          <h2>Order Details</h2>
+          <p class="form-subtitle">Simple and convenient transactions. Manage your order directly.</p>
+
+          <div class="selected-item-summary">
+            <div class="summary-row">
+              <span class="summary-label">Selected Item:</span>
+              <span class="summary-value" data-selected-item></span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Vendor:</span>
+              <span class="summary-value" data-selected-vendor></span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Base Price:</span>
+              <span class="summary-value" data-base-price></span>
+            </div>
+            <div class="summary-row" data-in-stock-row hidden>
+              <span class="summary-label">In Stock:</span>
+              <span class="summary-value" data-in-stock></span>
+            </div>
+          </div>
+
+          <!-- <div class="form-row">
+            <div class="form-group">
+              <label for="bookingDate">Date</label>
+              <input type="date" id="bookingDate" name="date" value="2026-08-15" required>
+            </div>
+            <div class="form-group">
+              <label for="bookingTime">Time</label>
+              <input type="time" id="bookingTime" name="time" value="10:00" required>
+            </div>
+          </div> -->
+
+          <div class="form-group">
+            <label for="orderQuantity">Qty</label>
+            <input
+              type="number"
+              id="orderQuantity"
+              name="quantity"
+              min="1"
+              step="1"
+              value="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="bookingLocation">Location</label>
+            <input type="text" id="bookingLocation" name="location" value="University of Jos" required>
+          </div>
+
+          <div class="form-group">
+            <label for="specialInstructions">Special Instructions (Optional)</label>
+            <textarea id="specialInstructions" name="instructions" rows="3" placeholder="Add any specific requests or details..."></textarea>
+          </div>
+        </div>
+
+        <!-- Right Column: OPay Secure Checkout Summary -->
+        <div class="checkout-card checkout-summary-card">
+          <h2>Secure Checkout</h2>
+          <p class="form-subtitle">Powered by OPay's secure payment infrastructure.</p>
+
+          <div class="price-breakdown">
+            <div class="breakdown-row">
+              <span>Subtotal</span>
+              <span data-base-price-checkout></span>
+            </div>
+            <div class="breakdown-row">
+              <span>Service Fee</span>
+              <span data-service-fee></span>
+            </div>
+            <div class="breakdown-divider"></div>
+            <div class="breakdown-row total-row">
+              <span>Total Amount</span>
+              <span class="total-price" data-total-amount></span>
+            </div>
+          </div>
+
+          <div class="payment-methods-box">
+            <label class="payment-label">Select Payment Method</label>
+            <div class="payment-option active-method">
+              <input type="radio" name="paymentMethod" id="opayWallet" value="OPay Wallet" checked>
+              <label for="opayWallet">OPay Wallet (Instant & Zero Fees)</label>
+            </div>
+            <div class="payment-option">
+              <input type="radio" name="paymentMethod" id="bankTransfer" value="Bank Transfer">
+              <label for="bankTransfer">Bank Transfer</label>
+            </div>
+            <div class="payment-option">
+              <input type="radio" name="paymentMethod" id="debitCard" value="Debit Card">
+              <label for="debitCard">Debit Card</label>
+            </div>
+          </div>
+
+          <div class="security-badge-box">
+            <span>🔒 Your payment is secured with OPay encryption</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary pay-btn">Pay Securely</button>
+        </div>
+
+      </form>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Instant Transactions & Financial Inclusion. Powered by <span class="opay-text">OPay.</span></p>
+    </footer>
+
+  </div>
+
+  <!-- New Element: Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="bottom-nav-item">
+      <span>🏠</span>
+      <span>Home</span>
+    </a>
+    <a href="marketplace.html" class="bottom-nav-item">
+      <span>🛍️</span>
+      <span>Market</span>
+    </a>
+    <a href="dashboard.html" class="bottom-nav-item" data-dashboard-bottom-link hidden>
+      <span>📊</span>
+      <span>Dashboard</span>
+    </a>
+    <!-- <a href="signup.html" class="bottom-nav-item">
+      <span>🎓</span>
+      <span>Verify</span>
+    </a> -->
+  </nav>
+
+</body>
+</html>

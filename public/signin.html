@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Ehizi - Student Sign In</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="signup.html" class="nav-link">Create Student</a>
+        <a href="marketplace.html" class="nav-link">Marketplace</a>
+      </div>
+    </header>
+
+    <main class="form-section">
+      <div class="form-card">
+        <h2>Sign In to Campus Ehizi</h2>
+        <p class="form-subtitle">Access your student dashboard, orders, and OPay wallet.</p>
+
+        <form data-signin-form class="verification-form">
+          <div class="form-group">
+            <label for="signinEmail">University Email Address</label>
+            <input type="email" id="signinEmail" name="email" placeholder="amina.yusuf@unijos.edu.ng" required>
+          </div>
+
+          <div class="form-group">
+            <label for="signinPassword">Password</label>
+            <input type="password" id="signinPassword" name="password" placeholder="Enter your password" required>
+          </div>
+
+          <div class="form-status" data-signin-status aria-live="polite"></div>
+
+          <button type="submit" class="btn btn-primary submit-btn">Sign In</button>
+        </form>
+
+        <div class="form-footer-link">
+          <span>New to Campus Ehizi?</span> <a href="signup.html">Create & Verify Account</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Student Verification. Trusted Transactions. Secure Campus Marketplace.</p>
+      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+    </footer>
+  </div>
+</body>
+</html>

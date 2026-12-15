@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Ehizi - Marketplace</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- Main App Container -->
+  <div class="app-container">
+    
+    <!-- Navigation / Header -->
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="signup.html" class="nav-link" data-create-student-from-market>Create Student</a>
+        <a href="marketplace.html" class="nav-link active">Marketplace</a>
+        <!-- <a href="vendor-profile.html" class="nav-link">Vendor Profile</a> -->
+      </div>
+    </header>
+
+    <!-- Marketplace Main Section -->
+    <main class="marketplace-section" data-marketplace-page>
+      
+      <!-- Search & Header Banner -->
+      <div class="marketplace-header">
+        <h1>Explore Campus Marketplace</h1>
+        <p>Everything Students Need in One Place. Discover products, services, and opportunities.</p>
+
+        <div class="search-bar-container">
+          <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" placeholder="Search for products, services, or vendors..." class="search-input" data-marketplace-search>
+          <span class="search-spinner" data-search-spinner aria-hidden="true" hidden></span>
+        </div>
+      </div>
+
+      <!-- Live Search Results Section (hidden until user searches) -->
+      <section class="vendor-section" data-search-section hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Search Results</h2>
+            <p class="section-subtitle" data-search-count>Showing matching vendors & services</p>
+          </div>
+        </div>
+
+        <h3 class="subsection-title">Matching Listings</h3>
+        <div class="listings-grid" data-listing-search-results></div>
+
+        <h3 class="subsection-title">Matching Vendors</h3>
+        <div class="vendor-grid" data-search-results></div>
+        <!-- <div class="vendor-grid" data-search-results></div> -->
+      </section>
+
+      <!-- Quick Categories Section -->
+      <section class="category-section">
+        <h2 class="section-title">Quick Categories</h2>
+        
+        <div class="category-grid">
+          <!-- Services Category Card -->
+          <div class="category-card">
+            <div class="category-header">
+              <span class="category-badge service-tag">SERVICES</span>
+              <h3>Student Services</h3>
+            </div>
+            <div class="category-chips">
+              <span class="chip">Tutors</span>
+              <span class="chip">Makeup Artists</span>
+              <span class="chip">Photographers</span>
+              <span class="chip">Graphic Designers</span>
+              <span class="chip">Hairstylists</span>
+              <span class="chip">Fashion Designers</span>
+            </div>
+          </div>
+
+          <!-- Products Category Card -->
+          <div class="category-card">
+            <div class="category-header">
+              <span class="category-badge product-tag">PRODUCTS</span>
+              <h3>Student Products</h3>
+            </div>
+            <div class="category-chips">
+              <span class="chip">Fashion & Clothing</span>
+              <span class="chip">Food & Snacks</span>
+              <span class="chip">Beauty Products</span>
+              <span class="chip">Gadgets & Accessories</span>
+              <span class="chip">Books & Academic Materials</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- All / Filtered Listings Section -->
+      <!-- <section class="vendor-section" data-all-listings-section>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Campus Listings</h2>
+            <p class="section-subtitle" data-listings-count>All available products &amp; services</p>
+          </div>
+        </div>
+        <div class="listings-grid" data-listings-grid></div>
+      </section> -->
+
+      <!-- Featured Vendors Section -->
+      <section class="vendor-section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Featured Vendors</h2>
+            <p class="section-subtitle">Support fellow student businesses</p>
+          </div>
+          <!-- <a href="#" class="see-all-link">See all &rarr;</a> -->
+        </div>
+
+        <div class="vendor-grid" data-featured-vendors></div>
+      </section>
+
+      <!-- Top Rated & Recently Added Row -->
+      <div class="marketplace-two-col">
+        <!-- Top Rated Section -->
+        <section class="vendor-sub-section">
+          <div class="section-header">
+            <h2 class="section-title">Top Rated Vendors</h2>
+            <!-- <a href="#" class="see-all-link">See all</a> -->
+          </div>
+          <div class="vendor-mini-list" data-top-rated-vendors></div>
+        </section>
+
+        <!-- Recently Added Section -->
+        <section class="vendor-sub-section">
+          <div class="section-header">
+            <h2 class="section-title">Recently Added</h2>
+            <!-- <a href="#" class="see-all-link">See all</a> -->
+          </div>
+          <div class="vendor-mini-list" data-recent-vendors>
+            <div class="vendor-mini-item">
+              <div class="mini-avatar avatar-yellow">D</div>
+              <div class="mini-details">
+                <h4>Digital Graphix</h4>
+                <p>Graphic Designers • New</p>
+              </div>
+            </div>
+            <div class="vendor-mini-item">
+              <div class="mini-avatar avatar-teal">M</div>
+              <div class="mini-details">
+                <h4>Mobile Accessories</h4>
+                <p>Gadgets • New</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Search Products & Services. Discover Verified Vendors. Support Student Businesses.</p>
+      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+    </footer>
+
+  </div>
+
+  <!-- New Element: Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="bottom-nav-item">
+      <span>🏠</span>
+      <span>Home</span>
+    </a>
+    <!-- <a href="marketplace.html" class="bottom-nav-item active">
+      <span>🛍️</span>
+      <span>Market</span>
+    </a> -->
+    <a href="dashboard.html" class="bottom-nav-item" data-dashboard-bottom-link hidden>
+      <span>📊</span>
+      <span>Dashboard</span>
+    </a>
+    <a class="bottom-nav-item" data-vendor-bottom-link hidden>
+      <span>🏪</span>
+      <span data-vendor-bottom-link-text></span>
+    </a>
+    <!-- <a href="signup.html" class="bottom-nav-item">
+      <span>🎓</span>
+      <span>Verify</span>
+    </a> -->
+  </nav>
+
+</body>
+</html>
