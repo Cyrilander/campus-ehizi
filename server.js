@@ -5,7 +5,7 @@ const cors = require("cors");
 const { initDb } = require("./db");
 
 const verificationRoutes = require("./routes/verification.routes");
-const authRoutes = require("./routes/auth");
+const authRoutes = require("./routes/auth.routes");
 const marketplaceRoutes = require("./routes/marketplace.routes");
 const ordersRoutes = require("./routes/orders.routes");
 const dashboardRoutes = require("./routes/dashboard.routes");

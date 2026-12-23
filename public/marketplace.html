@@ -21,7 +21,7 @@
       <div class="nav-links">
         <a href="index.html" class="nav-link">Home</a>
         <a href="signup.html" class="nav-link" data-create-student-from-market>Create Student</a>
-        <a href="marketplace.html" class="nav-link active">Marketplace</a>
+        <!-- <a href="marketplace.html" class="nav-link active">Marketplace</a> -->
         <!-- <a href="vendor-profile.html" class="nav-link">Vendor Profile</a> -->
       </div>
     </header>
@@ -39,7 +39,7 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" placeholder="Search for products, services, or vendors..." class="search-input" data-marketplace-search>
+          <input type="text" placeholder="Search..." class="search-input" data-marketplace-search>
           <span class="search-spinner" data-search-spinner aria-hidden="true" hidden></span>
         </div>
       </div>
@@ -65,20 +65,20 @@
       <section class="category-section">
         <h2 class="section-title">Quick Categories</h2>
         
-        <div class="category-grid">
+        <div class="category-grid" data-categories>
           <!-- Services Category Card -->
           <div class="category-card">
             <div class="category-header">
               <span class="category-badge service-tag">SERVICES</span>
               <h3>Student Services</h3>
             </div>
-            <div class="category-chips">
-              <span class="chip">Tutors</span>
+            <div class="category-chips" data-service-chips>
+              <!-- <span class="chip">Tutors</span>
               <span class="chip">Makeup Artists</span>
               <span class="chip">Photographers</span>
               <span class="chip">Graphic Designers</span>
               <span class="chip">Hairstylists</span>
-              <span class="chip">Fashion Designers</span>
+              <span class="chip">Fashion Designers</span> -->
             </div>
           </div>
 
@@ -88,12 +88,12 @@
               <span class="category-badge product-tag">PRODUCTS</span>
               <h3>Student Products</h3>
             </div>
-            <div class="category-chips">
-              <span class="chip">Fashion & Clothing</span>
+            <div class="category-chips" data-product-chips>
+              <!-- <span class="chip">Fashion & Clothing</span>
               <span class="chip">Food & Snacks</span>
               <span class="chip">Beauty Products</span>
               <span class="chip">Gadgets & Accessories</span>
-              <span class="chip">Books & Academic Materials</span>
+              <span class="chip">Books & Academic Materials</span> -->
             </div>
           </div>
         </div>
@@ -140,22 +140,7 @@
             <h2 class="section-title">Recently Added</h2>
             <!-- <a href="#" class="see-all-link">See all</a> -->
           </div>
-          <div class="vendor-mini-list" data-recent-vendors>
-            <div class="vendor-mini-item">
-              <div class="mini-avatar avatar-yellow">D</div>
-              <div class="mini-details">
-                <h4>Digital Graphix</h4>
-                <p>Graphic Designers • New</p>
-              </div>
-            </div>
-            <div class="vendor-mini-item">
-              <div class="mini-avatar avatar-teal">M</div>
-              <div class="mini-details">
-                <h4>Mobile Accessories</h4>
-                <p>Gadgets • New</p>
-              </div>
-            </div>
-          </div>
+          <div class="vendor-mini-list" data-recent-vendors></div>
         </section>
       </div>
 
@@ -164,7 +149,7 @@
     <!-- Footer -->
     <footer class="footer">
       <p>Search Products & Services. Discover Verified Vendors. Support Student Businesses.</p>
-      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+      <!-- <p class="powered-by">Powered by <span class="opay-text">OPay</span></p> -->
     </footer>
 
   </div>

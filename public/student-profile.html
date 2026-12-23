@@ -23,10 +23,7 @@
       </div>
       <div class="nav-links">
         <a href="index.html" class="nav-link">Home</a>
-        <!-- <a href="marketplace.html" class="nav-link">Marketplace</a> -->
         <a href="dashboard.html" class="nav-link">Dashboard</a>
-        <!-- <a href="signup.html" class="nav-link" data-verification-link>Verification</a> -->
-        <!-- <a href="signin.html" class="nav-link sign-in-link">Sign In</a> -->
       </div>
     </header>
 
@@ -34,7 +31,7 @@
       <div class="section-header">
         <div>
           <h1 class="section-title">Student Profile &amp; Settings</h1>
-          <p class="section-subtitle">Manage your student details and account preferences</p>
+          <p class="section-subtitle">Manage your student details, account preferences, and storefront contact info</p>
         </div>
       </div>
 
@@ -61,23 +58,6 @@
           <input type="text" id="studentDepartment" name="department" placeholder="e.g., Computer Science" />
         </div>
 
-        <div class="form-group">
-          <label for="studentLevel">Level</label>
-          <select id="studentLevel" name="level">
-            <option value="">Select level</option>
-            <option value="100L">100L</option>
-            <option value="200L">200L</option>
-            <option value="300L">300L</option>
-            <option value="400L">400L</option>
-            <option value="500L">500L</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="studentBio">Bio / Campus Notes</label>
-          <textarea id="studentBio" name="bio" rows="4" placeholder="Short note about you or your campus schedule"></textarea>
-        </div>
-
         <p class="form-status" data-student-profile-status aria-live="polite"></p>
 
         <div class="profile-form-actions">
@@ -85,6 +65,68 @@
           <a href="dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
         </div>
       </form>
+
+      <!-- Vendor Storefront Settings (shown when student owns a storefront) -->
+      <section class="student-settings-form vendor-settings-section" data-vendor-settings-section hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Vendor Storefront Settings</h2>
+            <p class="section-subtitle">Update your storefront name, category, and direct buyer contacts</p>
+          </div>
+          <a href="#" class="btn btn-secondary btn-sm" data-view-storefront-link hidden>View Storefront</a>
+        </div>
+
+        <form class="vendor-settings-form" data-vendor-settings-form>
+          <input type="hidden" name="vendorId" data-vendor-id-input />
+
+          <div class="form-group">
+            <label for="vendorStoreName">Storefront Name</label>
+            <input
+              type="text"
+              id="vendorStoreName"
+              name="vendorName"
+              placeholder="e.g., Ehizi Tech & Gadgets"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="vendorCategory">Category</label>
+            <select id="vendorCategory" name="category" required>
+              <option value="" disabled selected>Select a category</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="vendorCallContact">Business Call Number</label>
+              <input
+                type="tel"
+                id="vendorCallContact"
+                name="callContact"
+                placeholder="e.g., 08043210000"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="vendorWhatsappContact">Business WhatsApp Number</label>
+              <input
+                type="tel"
+                id="vendorWhatsappContact"
+                name="whatsappContact"
+                placeholder="e.g., 2348043210000"
+              />
+            </div>
+          </div>
+
+          <p class="form-status" data-vendor-settings-status aria-live="polite"></p>
+
+          <div class="profile-form-actions">
+            <button type="submit" class="btn btn-primary" data-save-vendor-btn>Save Vendor Details</button>
+            <a href="dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+          </div>
+        </form>
+      </section>
     </main>
   </div>
 </body>

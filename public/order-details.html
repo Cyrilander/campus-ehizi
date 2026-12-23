@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Campus Ehizi - Order Details & OPay Checkout</title>
+  <title>Campus Ehizi - Order Details & Checkout</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -35,15 +35,16 @@
           <p class="form-subtitle">Simple and convenient transactions. Manage your order directly.</p>
 
           <div class="selected-item-summary">
-            <div class="summary-row">
+            <span class="item-loading-spinner" data-item-loading-spinner aria-hidden="true"></span>
+            <div class="summary-row" data-selected-item-row hidden>
               <span class="summary-label">Selected Item:</span>
               <span class="summary-value" data-selected-item></span>
             </div>
-            <div class="summary-row">
+            <div class="summary-row" data-selected-vendor-row hidden>
               <span class="summary-label">Vendor:</span>
               <span class="summary-value" data-selected-vendor></span>
             </div>
-            <div class="summary-row">
+            <div class="summary-row" data-base-price-row hidden>
               <span class="summary-label">Base Price:</span>
               <span class="summary-value" data-base-price></span>
             </div>
@@ -79,7 +80,7 @@
 
           <div class="form-group">
             <label for="bookingLocation">Location</label>
-            <input type="text" id="bookingLocation" name="location" value="University of Jos" required>
+            <input type="text" id="bookingLocation" name="location" title="Enter the place you expect to collect product or receive service" placeholder="University Campus" required>
           </div>
 
           <div class="form-group">
@@ -91,7 +92,7 @@
         <!-- Right Column: OPay Secure Checkout Summary -->
         <div class="checkout-card checkout-summary-card">
           <h2>Secure Checkout</h2>
-          <p class="form-subtitle">Powered by OPay's secure payment infrastructure.</p>
+          <p class="form-subtitle">Secure payment infrastructure.</p>
 
           <div class="price-breakdown">
             <div class="breakdown-row">
@@ -113,7 +114,7 @@
             <label class="payment-label">Select Payment Method</label>
             <div class="payment-option active-method">
               <input type="radio" name="paymentMethod" id="opayWallet" value="OPay Wallet" checked>
-              <label for="opayWallet">OPay Wallet (Instant & Zero Fees)</label>
+              <label for="opayWallet">OPay Wallet</label>
             </div>
             <div class="payment-option">
               <input type="radio" name="paymentMethod" id="bankTransfer" value="Bank Transfer">
@@ -137,7 +138,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <p>Instant Transactions & Financial Inclusion. Powered by <span class="opay-text">OPay.</span></p>
+      <p>Instant Transactions & Financial Inclusion.<!--Powered by <span class="opay-text">OPay.</span>--></p>
     </footer>
 
   </div>

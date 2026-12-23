@@ -28,121 +28,179 @@
 
     <!-- Vendor Profile Section -->
     <main class="profile-section" data-vendor-profile>
-      
-      <!-- Vendor Profile Hero Card -->
-      <div class="profile-hero-card">
-        <div class="profile-avatar-large" data-vendor-avatar></div>
-        <div class="profile-info-main">
-          <div class="profile-title-row">
-            <h1 data-vendor-name>Loading Vendor...</h1>
-            <span class="badge-verified-large" data-vendor-badge>✔ Verified Student Vendor</span>
+      <!-- Skeleton Loader -->
+      <div class="vendor-profile-skeleton" data-vendor-profile-skeleton aria-busy="true" aria-label="Loading vendor profile">
+        <div class="profile-hero-card">
+          <div class="skel skel-profile-avatar"></div>
+          <div class="profile-info-main">
+            <div class="profile-title-row">
+              <div class="skel skel-profile-title"></div>
+              <div class="skel skel-badge-pill"></div>
+            </div>
+            <div class="skel skel-profile-cat"></div>
+
+            <div class="profile-stats-row">
+              <div class="stat-item">
+                <div class="skel skel-stat-val"></div>
+                <div class="skel skel-stat-sub"></div>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <div class="skel skel-stat-val"></div>
+                <div class="skel skel-stat-sub"></div>
+              </div>
+            </div>
           </div>
-          <p class="profile-categories" data-vendor-category>Fetching category...</p>
+        </div>
+
+        <div class="catalog-container">
+          <div class="catalog-category-box">
+            <div class="skel skel-catalog-heading"></div>
+            <div class="catalog-item-list">
+              <div class="skel skel-catalog-card"></div>
+              <div class="skel skel-catalog-card"></div>
+            </div>
+          </div>
+
+          <div class="catalog-category-box">
+            <div class="skel skel-catalog-heading"></div>
+            <div class="catalog-item-list">
+              <div class="skel skel-catalog-card"></div>
+              <div class="skel skel-catalog-card"></div>
+            </div>
+          </div>
+        </div>
+
+        <section class="vendor-reviews-section">
+          <div class="section-header">
+            <div class="skel skel-catalog-heading"></div>
+          </div>
+          <div class="reviews-list">
+            <div class="skel skel-review-card"></div>
+            <div class="skel skel-review-card"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Hydrated Vendor Profile Content -->
+      <div class="profile-section" data-vendor-profile-content hidden>
+        <!-- Your existing profile-hero-card, catalog-container, profile-action-bar, owner-manage-panel, and vendor-reviews-section -->
+         
+        <!-- Vendor Profile Hero Card -->
+        <div class="profile-hero-card">
+          <div class="profile-avatar-large" data-vendor-avatar></div>
+          <div class="profile-info-main">
+            <div class="profile-title-row">
+              <h1 data-vendor-name>Loading Vendor...</h1>
+              <span class="badge-verified-large" data-vendor-badge hidden>✔ Verified Student Vendor</span>
+            </div>
+            <p class="profile-categories" data-vendor-category>Fetching category...</p>
+            
+            <div class="profile-stats-row">
+              <div class="stat-item">
+                <span class="stat-value rating-star" data-vendor-rating>★ --</span>
+                <span class="stat-label" data-vendor-reviews-label>Rating & Reviews</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-value" data-vendor-transactions>--</span>
+                <span class="stat-label">Successful Transactions</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm margin-top-15" data-delete-storefront hidden>Delete Storefront</button>
+          </div>
+        </div>
+
+        <!-- Catalog Grid: Services & Products -->
+        <div class="catalog-container">
           
-          <div class="profile-stats-row">
-            <div class="stat-item">
-              <span class="stat-value rating-star" data-vendor-rating>★ --</span>
-              <span class="stat-label" data-vendor-reviews-label>Rating & Reviews</span>
-            </div>
-            <div class="stat-divider"></div>
-            <div class="stat-item">
-              <span class="stat-value" data-vendor-transactions>--</span>
-              <span class="stat-label">Successful Transactions</span>
+          <!-- Services Section -->
+          <div class="catalog-category-box">
+            <h2>Services</h2>
+            <div class="catalog-item-list" data-vendor-services>
+              <p class="loading-placeholder">Loading services...</p>
             </div>
           </div>
-          <button type="button" class="btn btn-danger btn-sm margin-top-15" data-delete-storefront hidden>Delete Storefront</button>
-        </div>
-      </div>
 
-      <!-- Catalog Grid: Services & Products -->
-      <div class="catalog-container">
-        
-        <!-- Services Section -->
-        <div class="catalog-category-box">
-          <h2>Services</h2>
-          <div class="catalog-item-list" data-vendor-services>
-            <p class="loading-placeholder">Loading services...</p>
+          <!-- Products Section -->
+          <div class="catalog-category-box">
+            <h2>Products</h2>
+            <div class="catalog-item-list" data-vendor-products>
+              <p class="loading-placeholder">Loading products...</p>
+            </div>
           </div>
+
         </div>
 
-        <!-- Products Section -->
-        <div class="catalog-category-box">
-          <h2>Products</h2>
-          <div class="catalog-item-list" data-vendor-products>
-            <p class="loading-placeholder">Loading products...</p>
+        <!-- Sticky Contact & Chat Action Bar -->
+        <div class="profile-action-bar" data-vendor-contact-actions hidden>
+          <a class="btn btn-secondary contact-action-btn" data-vendor-call>Call Vendor</a>
+          <a target="_blank" rel="noopener noreferrer" class="btn btn-primary chat-vendor-btn" data-vendor-whatsapp>Chat Vendor</a>
+        </div>
+
+        <section class="owner-manage-panel" data-owner-management hidden>
+          <div class="owner-manage-header">
+            <div>
+              <!-- <span class="tag">Storefront Owner</span> -->
+              <h3>Manage Products &amp; Services</h3>
+            </div>
           </div>
-        </div>
 
-      </div>
+          <form class="owner-add-form" data-owner-add-form>
+            <select name="type" aria-label="Listing Type"  required>
+              <option value="service">Service</option>
+              <option value="product">Product</option>
+            </select>
+            <input type="text" name="name" placeholder="Item title (e.g., Campus Delivery)" required>
+            <input type="number" name="inStock" id="inStock" min="0" placeholder="In Stock">
+            <input type="number" name="price" min="100" step="50" placeholder="Price (₦)" required>
+            <button type="submit" class="btn btn-primary btn-sm">+ Add Item</button>
+          </form>
 
-      <!-- Sticky Contact & Chat Action Bar -->
-      <div class="profile-action-bar" data-vendor-contact-actions>
-        <a href="#" class="btn btn-secondary contact-action-btn" data-vendor-call>Call Vendor</a>
-        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary chat-vendor-btn" data-vendor-whatsapp>Chat Vendor</a>
-      </div>
+          <p class="form-status" data-owner-status aria-live="polite"></p>
+        </section>
 
-      <section class="owner-manage-panel" data-owner-management hidden>
-        <div class="owner-manage-header">
-          <div>
-            <!-- <span class="tag">Storefront Owner</span> -->
-            <h3>Manage Products &amp; Services</h3>
+        <section class="vendor-reviews-section" data-vendor-reviews-section>
+          <div class="section-header">
+            <h2>Customer Reviews</h2>
           </div>
-        </div>
 
-        <form class="owner-add-form" data-owner-add-form>
-          <select name="type" aria-label="Listing Type"  required>
-            <option value="service">Service</option>
-            <option value="product">Product</option>
-          </select>
-          <input type="text" name="name" placeholder="Item title (e.g., Campus Delivery)" required>
-          <input type="number" name="inStock" id="inStock" min="0" placeholder="In Stock">
-          <input type="number" name="price" min="100" step="50" placeholder="Price (₦)" required>
-          <button type="submit" class="btn btn-primary btn-sm">+ Add Item</button>
-        </form>
+          <div class="reviews-list" data-vendor-reviews-list>
+            <!-- Populated by initVendorProfilePage() -->
+          </div>
 
-        <p class="form-status" data-owner-status aria-live="polite"></p>
-      </section>
+          <form class="review-form" data-vendor-review-form hidden>
+            <h3>Leave a Review</h3>
 
-      <section class="vendor-reviews-section" data-vendor-reviews-section>
-        <div class="section-header">
-          <h2>Customer Reviews</h2>
-        </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reviewerName">Your Name</label>
+                <input type="text" id="reviewerName" name="reviewerName" placeholder="e.g., Amina Yusuf">
+              </div>
 
-        <div class="reviews-list" data-vendor-reviews-list>
-          <!-- Populated by initVendorProfilePage() -->
-        </div>
-
-        <form class="review-form" data-vendor-review-form>
-          <h3>Leave a Review</h3>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="reviewerName">Your Name</label>
-              <input type="text" id="reviewerName" name="reviewerName" placeholder="e.g., Amina Yusuf">
+              <div class="form-group">
+                <label for="reviewRating">Rating</label>
+                <select id="reviewRating" name="rating" required>
+                  <option value="5">★★★★★</option>
+                  <option value="4">★★★★☆</option>
+                  <option value="3">★★★☆☆</option>
+                  <option value="2">★★☆☆☆</option>
+                  <option value="1">★☆☆☆☆</option>
+                </select>
+              </div>
             </div>
 
             <div class="form-group">
-              <label for="reviewRating">Rating</label>
-              <select id="reviewRating" name="rating" required>
-                <option value="5">★★★★★</option>
-                <option value="4">★★★★☆</option>
-                <option value="3">★★★☆☆</option>
-                <option value="2">★★☆☆☆</option>
-                <option value="1">★☆☆☆☆</option>
-              </select>
+              <label for="reviewComment">Review</label>
+              <textarea id="reviewComment" name="comment" rows="3" placeholder="Share your experience with this vendor..." required></textarea>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label for="reviewComment">Review</label>
-            <textarea id="reviewComment" name="comment" rows="3" placeholder="Share your experience with this vendor..." required></textarea>
-          </div>
-
-          <p class="form-status margin-top-10" style="margin-bottom: 0px;" data-review-status aria-live="polite"></p>
-          <button type="submit" class="btn btn-primary btn-sm margin-top-15" >Submit Review</button>
-        </form>
-      </section>
-
+            <p class="form-status margin-top-10" style="margin-bottom: 0px;" data-review-status aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary btn-sm margin-top-15" >Submit Review</button>
+          </form>
+        </section>
+      </div>
+      
     </main>
 
     <!-- Footer -->

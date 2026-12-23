@@ -38,6 +38,7 @@ function getStoredStudent() {
 function saveStoredStudent(student) {
   try {
     localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(student));
+    console.log(student);
   } catch (err) {
     console.warn("Unable to persist student session:", err);
   }
@@ -118,14 +119,6 @@ function updateNavbarCreateStudentLink() {
   }
   createLink.hidden = false;
 }
-
-// async function hashText(value) {
-//   const bytes = new TextEncoder().encode(String(value));
-//   const digest = await crypto.subtle.digest("SHA-256", bytes);
-//   return Array.from(new Uint8Array(digest))
-//     .map((b) => b.toString(16).padStart(2, "0"))
-//     .join("");
-// }
 
 async function hashText(text) {
   const input = String(text ?? "");
@@ -229,13 +222,6 @@ async function handleDeleteStorefront(button, vendor, currentStudent, onDeleted)
           return;
         }
 
-        if (currentStudent && String(currentStudent.vendorId || "") === String(vendor.id)) {
-          const updatedStudent = { ...currentStudent };
-          delete updatedStudent.vendorId;
-          saveStoredStudent(updatedStudent);
-          // localStorage.setItem("campusEhiziStudent", JSON.stringify(updatedStudent));
-        }
-
         if (typeof onDeleted === "function") {
           onDeleted(data);
         }
@@ -247,7 +233,7 @@ async function handleDeleteStorefront(button, vendor, currentStudent, onDeleted)
   );
 }
 
-// 1. Student Verification Page (signup.html)
+// 1. Student Registration Page (signup.html)
 function initSignUpPage() {
   const form = document.querySelector("[data-verification-form]");
   if (!form) return;
@@ -265,10 +251,21 @@ function initSignUpPage() {
     if (form.elements.password) form.elements.password.value = existing.password || "";
   }
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  setSubmitButtonEventListener(form, async () => {
+    // e.preventDefault();
+    statusBox.textContent = "";
 
     const formData = new FormData(form);
+
+    const password = formData.get("password").trim();
+    const confirmPass = formData.get("confirmPassword").trim();
+    if (password !== confirmPass) {
+      statusBox.textContent = "Passwords do not match!";
+      statusBox.dataset.statusType = "error";
+      setStatusBoxState(statusBox);
+      return;
+    }
+
     const payload = {
       fullName: (formData.get("fullName") || "").trim(),
       matricNumber: (formData.get("matricNumber") || "").trim(),
@@ -280,7 +277,7 @@ function initSignUpPage() {
     };
 
     try {
-      const res = await fetch("/api/verification", {
+      const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -289,25 +286,55 @@ function initSignUpPage() {
 
       if (!res.ok || !data.success) {
         if (statusBox) {
-          statusBox.textContent = data.message || "Verification failed. Check your details.";
+          statusBox.textContent = data.message || "Registration failed. Check your details.";
+          statusBox.dataset.statusType = "error";
+          setStatusBoxState(statusBox);
         } else {
-          alert(data.message || "Verification failed. Check your details.");
+          alert(data.message || "Registration failed. Check your details.");
         }
         return;
       }
 
+      // New email verification flow: do NOT save session or redirect to dashboard yet
+      if (data.requiresVerification) {
+        const email = payload.email || data.student?.email || "your university email";
+        const msg = data.message || `Account created! We sent a verification link to ${email}. Please verify your email before signing in.`;
+
+        if (statusBox) {
+          statusBox.textContent = msg;
+          statusBox.dataset.statusType = data.emailSent === false ? "error" : "success";
+          setStatusBoxState(statusBox);
+        } else {
+          alert(msg);
+        }
+
+        // Optional: clear the form and disable submit briefly so they don't double-register
+        if (typeof form !== "undefined" && form) {
+          form.reset();
+        }
+        return;
+      }
+
+      // Fallback if verification is ever disabled on the backend
+
       saveStoredStudent(data.student);
 
       if (statusBox) {
-        statusBox.textContent = `Verified: ${data.student.fullName} (${data.student.matricNumber}). Redirecting to dashboard...`;
+        statusBox.textContent = `Registered: ${data.student.fullName} (${data.student.matricNumber}). Redirecting to dashboard...`;
+        statusBox.dataset.statusType = 'success';
+        setStatusBoxState(statusBox);
       }
 
       setTimeout(() => {
         window.location.href = `dashboard.html?studentId=${encodeURIComponent(data.student.id)}`;
+        statusBox.dataset.statusType = "success";
+        setStatusBoxState(statusBox);
       }, 600);
     } catch (err) {
       if (statusBox) {
         statusBox.textContent = "Network error while verifying student account.";
+        statusBox.dataset.statusType = "error";
+        setStatusBoxState(statusBox);
       } else {
         alert("Network error while verifying student account.");
       }
@@ -447,7 +474,7 @@ function initMarketplacePage() {
   const searchInput = document.querySelector("[data-marketplace-search]");
   const searchSpinner = document.querySelector("[data-search-spinner]");
   const categorySelect = document.querySelector("[data-marketplace-category]");
-  const categoryChips = document.querySelectorAll(".category-chips .chip");
+  // const categoryChips = document.querySelectorAll(".category-chips .chip");
   const featuredGrid = document.querySelector("[data-featured-vendors]");
   const topRatedGrid = document.querySelector("[data-top-rated-vendors]");
   const recentGrid = document.querySelector("[data-recent-vendors]");
@@ -458,8 +485,58 @@ function initMarketplacePage() {
   const vendorBottomLink = document.querySelector("[data-vendor-bottom-link]");
   const vendorBottomLinkText = document.querySelector("[data-vendor-bottom-link-text]");
   const dashboardBottomLink = document.querySelector("[data-dashboard-bottom-link]");
+  const dataCategoriesEl = document.querySelector("[data-categories]");
+  const quickServiceChips = document.querySelector("[data-service-chips]");
+  const quickProductChips = document.querySelector("[data-product-chips]");
   // const allListingsGrid = document.querySelector("[data-listings-grid]");
   // const listingsCount = document.querySelector("[data-listings-count]");
+
+  function setupChips() {
+    const categoryChips = document.querySelectorAll(".category-chips .chip");
+    const categorySelect = document.querySelector("[data-marketplace-category]");
+
+    let debounceTimer;
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        // Clear chip highlight when typing a custom search
+        categoryChips.forEach((c) => c.classList.remove("active-chip"));
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          loadMarketplace(searchInput.value, categorySelect ? categorySelect.value : "");
+        }, 200);
+      });
+    }
+
+    if (categorySelect) {
+      categorySelect.addEventListener("change", () => {
+        loadMarketplace(searchInput ? searchInput.value : "", categorySelect.value);
+      });
+    }
+
+    // Filter when a Quick Category chip is clicked
+    categoryChips.forEach((chip) => {
+      chip.style.cursor = "pointer";
+      chip.addEventListener("click", () => {
+        const chipText = chip.textContent.trim();
+        const isAlreadyActive = chip.classList.contains("active-chip");
+
+        categoryChips.forEach((c) => c.classList.remove("active-chip"));
+
+        if (isAlreadyActive) {
+          // Clicking the active chip again clears the filter
+          if (searchInput) searchInput.value = "";
+          loadMarketplace("", categorySelect ? categorySelect.value : "");
+        } else {
+          chip.classList.add("active-chip");
+          if (searchInput) searchInput.value = chipText;
+          loadMarketplace(chipText, categorySelect ? categorySelect.value : "");
+          if (searchSection) {
+            searchSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }
+      });
+    });
+  }
 
   async function loadMarketplace(query = "", category = "") {
     const params = new URLSearchParams();
@@ -468,9 +545,6 @@ function initMarketplacePage() {
 
     const qs = params.toString();
     const url = qs ? `/api/marketplace?${qs}` : "/api/marketplace";
-
-    // const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
 
     let spinnerDelay = setTimeout(() => {
       if (searchSpinner) searchSpinner.hidden = false;
@@ -483,8 +557,6 @@ function initMarketplacePage() {
 
     }, 120);
 
-    // await delay(5000); // Pauses for 2000 milliseconds (2 seconds)
-
     try {
       const res = await fetch(url);
       const data = await res.json();
@@ -493,23 +565,22 @@ function initMarketplacePage() {
       const matchingListings = data.listings || [];
       const matchingVendors = data.results || [];
 
+      if (!dataCategoriesEl.dataset.bound) {
+        const { services, products } = data.categories;
+        if (quickServiceChips) quickServiceChips.innerHTML = services.map((s) => `<span class="chip">${s}</span>`).join("");
+        if (quickProductChips) quickProductChips.innerHTML = products.map((p) => `<span class="chip">${p}</span>`).join("");
+        setupChips();
+        dataCategoriesEl.dataset.bound = true;
+      }
+      
       if (featuredGrid) {
-        featuredGrid.innerHTML =
-          (data.featured || [])
-            .map((v, idx) => renderVendorCard(v, idx))
-            .join("") || "<p>No featured vendors.</p>";
+        featuredGrid.innerHTML = (data.featured || []).map((v, idx) => renderVendorCard(v, idx)).join("") || "<p>No featured vendors.</p>";
       }
       if (topRatedGrid) {
-        topRatedGrid.innerHTML =
-          (data.topRated || [])
-            .map((v, idx) => renderVendorMiniItem(v, idx))
-            .join("") || "<p>No top-rated vendors.</p>";
+        topRatedGrid.innerHTML = (data.topRated || []).map((v, idx) => renderVendorMiniItem(v, idx)).join("") || "<p>No top-rated vendors.</p>";
       }
       if (recentGrid) {
-        recentGrid.innerHTML =
-          (data.recentlyAdded || [])
-            .map((v, idx) => renderVendorMiniItem(v, idx, { isRecent: true }))
-            .join("") || "<p>No recent vendors.</p>";
+        recentGrid.innerHTML = (data.recentlyAdded || []).map((v, idx) => renderVendorMiniItem(v, idx, { isRecent: true })).join("") || "<p>No recent vendors.</p>";
       }
 
       // Always populate the Campus Listings section
@@ -526,17 +597,6 @@ function initMarketplacePage() {
       if (searchSection) {
         searchSection.hidden = !isFiltering;
       }
-
-      // if (resultsGrid && isFiltering) {
-      //   const matches = data.results || [];
-      //   if (searchCount) {
-      //     const label = query.trim() || category.trim();
-      //     searchCount.textContent = `${matches.length} result${matches.length === 1 ? "" : "s"} for "${label}"`;
-      //   }
-      //   resultsGrid.innerHTML =
-      //     matches.map((v, idx) => renderVendorCard(v, idx)).join("") ||
-      //     "<p>No matching vendors or services found.</p>";
-      // }
       
       if (isFiltering) {
         if (searchCount) {
@@ -568,61 +628,21 @@ function initMarketplacePage() {
     }
   }
 
-  let debounceTimer;
-  if (searchInput) {
-    searchInput.addEventListener("input", () => {
-      // Clear chip highlight when typing a custom search
-      categoryChips.forEach((c) => c.classList.remove("active-chip"));
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        loadMarketplace(searchInput.value, categorySelect ? categorySelect.value : "");
-      }, 200);
-    });
-  }
-
-  if (categorySelect) {
-    categorySelect.addEventListener("change", () => {
-      loadMarketplace(searchInput ? searchInput.value : "", categorySelect.value);
-    });
-  }
-
-  // Filter when a Quick Category chip is clicked
-  categoryChips.forEach((chip) => {
-    chip.style.cursor = "pointer";
-    chip.addEventListener("click", () => {
-      const chipText = chip.textContent.trim();
-      const isAlreadyActive = chip.classList.contains("active-chip");
-
-      categoryChips.forEach((c) => c.classList.remove("active-chip"));
-
-      if (isAlreadyActive) {
-        // Clicking the active chip again clears the filter
-        if (searchInput) searchInput.value = "";
-        loadMarketplace("", categorySelect ? categorySelect.value : "");
-      } else {
-        chip.classList.add("active-chip");
-        if (searchInput) searchInput.value = chipText;
-        loadMarketplace(chipText, categorySelect ? categorySelect.value : "");
-        if (searchSection) {
-          searchSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-      }
-    });
-  });
 
   const savedStudent = getStoredStudent();
+  const savedVendor = getStoredVendor();
 
   if (dashboardBottomLink) {
     dashboardBottomLink.hidden = !savedStudent;
   }
 
   if (vendorBottomLink && vendorBottomLinkText) {
-    if (savedStudent && savedStudent.vendorId) {
+    if (savedStudent && savedVendor.id) {
       vendorBottomLink.hidden = false;
-      vendorBottomLink.href = "vendor-profile.html?vendorId=" + encodeURIComponent(savedStudent.vendorId);
+      vendorBottomLink.href = "vendor-profile.html?vendorId=" + encodeURIComponent(savedVendor.id);
       vendorBottomLinkText.textContent = "Manage Store";
 
-    } else if (savedStudent && !savedStudent.vendorId) {
+    } else if (savedStudent && !savedVendor.id) {
       vendorBottomLink.hidden = false;
       vendorBottomLink.href = "create-vendor.html";
       vendorBottomLinkText.textContent = "Create Store";
@@ -713,6 +733,7 @@ function bindStorefrontManager(vendor, reloadVendor) {
       const itemType = btn.getAttribute("data-item-type");
       const itemId = btn.getAttribute("data-item-id");
       btn.disabled = true;
+      btn.textContent = "Removing...";
 
       try {
         const res = await fetch(
@@ -728,6 +749,7 @@ function bindStorefrontManager(vendor, reloadVendor) {
         console.error("Failed to remove item:", err);
       } finally {
         btn.disabled = false;
+        btn.textContent = "Remove";
       }
     });
   });
@@ -735,8 +757,8 @@ function bindStorefrontManager(vendor, reloadVendor) {
   // Handle adding a new product or service inline
   if (ownerForm && !ownerForm.dataset.bound) {
     ownerForm.dataset.bound = "true";
-    ownerForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    setSubmitButtonEventListener(ownerForm, async () => {
+      // e.preventDefault();
       const formData = new FormData(ownerForm);
       const payload = {
         type: formData.get("type"),
@@ -762,7 +784,20 @@ function bindStorefrontManager(vendor, reloadVendor) {
       } catch (err) {
         console.error("Failed to add item:", err);
       }
-    });
+    }, "Adding...");
+  }
+}
+
+function setVendorProfileLoading(isLoading) {
+  const skeleton = document.querySelector("[data-vendor-profile-skeleton]");
+  const content = document.querySelector("[data-vendor-profile-content]");
+
+  if (skeleton) {
+    skeleton.hidden = !isLoading;
+    skeleton.setAttribute("aria-busy", String(isLoading));
+  }
+  if (content) {
+    content.hidden = isLoading;
   }
 }
 
@@ -802,7 +837,6 @@ async function initVendorProfilePage() {
         signInBottomLinkText.textContent = "Sign In";
         document.querySelector("[data-create-student-link]").hidden = false;
       }
-      // if (!savedStudent) document.querySelector("[data-create-student-link]").hidden = false;
       const isOwner = Boolean(savedStudent?.id && vendor.studentId && savedStudent.id === vendor.studentId);
 
       const avatarEl = document.querySelector("[data-vendor-avatar]");
@@ -812,7 +846,9 @@ async function initVendorProfilePage() {
 
       const badgeEl = document.querySelector("[data-vendor-badge]");
       if (badgeEl) {
-        badgeEl.style.display = vendor.verified ? "inline-flex" : "none";
+        console.log(vendor.verified);
+        badgeEl.hidden = !vendor.verified;
+        // badgeEl.style.display = vendor.verified ? "inline-flex" : "none";
       }
 
       setText("[data-vendor-name]", vendor.name);
@@ -845,8 +881,8 @@ async function initVendorProfilePage() {
       if (!isOwner) {
         const callLink = document.querySelector("[data-vendor-call]");
         const whatsappLink = document.querySelector("[data-vendor-whatsapp]");
-        if (callLink && vendor.contact?.call) callLink.href = `tel:${vendor.contact.call}`;
-        if (whatsappLink && vendor.contact?.whatsapp) whatsappLink.href = `https://wa.me/${vendor.contact.whatsapp}`;
+        if (callLink && vendor.callContact) callLink.href = `tel:${vendor.callContact}`;
+        if (whatsappLink && vendor.whatsappContact) whatsappLink.href = `https://wa.me/${vendor.whatsappContact}`;
       }
 
       // 4. Render services with Remove button for owner or Book Service for buyers
@@ -855,22 +891,22 @@ async function initVendorProfilePage() {
         servicesList.innerHTML =
           (vendor.services || [])
             .map(
-              (srv) => `
-            <div class="catalog-item">
-              <div class="item-details">
-                <h3>${srv.name}</h3>
-                <span class="item-price">${formatNaira(srv.price)}</span>
-              </div>
-              ${
-                isOwner
-                  ? `<button type="button" class="btn-remove-item" data-remove-item data-item-type="service" data-item-id="${srv.id}">Remove</button>`
-                  : savedStudent ? `<a class="btn btn-primary btn-sm no-wrap" href="order-details.html?vendorId=${encodeURIComponent(vendor.id)}&itemId=${encodeURIComponent(srv.id)}">Book Service</a>` 
-                  : `<a class="btn btn-primary btn-sm no-wrap" href="signin.html">Book Service</a>`
-              }
-            </div>
-          `
-            )
-            .join("") || "<p>No services listed.</p>";
+              (srv) => 
+                `
+                  <div class="catalog-item">
+                    <div class="item-details">
+                      <h3>${srv.name}</h3>
+                      <span class="item-price">${formatNaira(srv.price)}</span>
+                    </div>
+                    ${
+                      isOwner
+                        ? `<button type="button" class="btn-remove-item" data-remove-item data-item-type="service" data-item-id="${srv.id}">Remove</button>`
+                        : savedStudent ? `<a class="btn btn-primary btn-sm no-wrap" href="order-details.html?vendorId=${encodeURIComponent(vendor.id)}&itemId=${encodeURIComponent(srv.id)}">Book Service</a>` 
+                        : `<a class="btn btn-primary btn-sm no-wrap" href="signin.html">Book Service</a>`
+                    }
+                  </div>
+                `
+            ).join("") || "<p>No services listed.</p>";
       }
 
       // 5. Render products with Remove button for owner or Buy Product for buyers
@@ -900,15 +936,15 @@ async function initVendorProfilePage() {
                     <span class="item-price">${formatNaira(prd.price)}</span>
                     <span class="${stockClass}">${escapeHtml(stockLabel)}</span>
                   </div>
-                  ${
-                    isOwner
-                      ? `<button type="button" class="btn-remove-item" data-remove-item data-item-type="product" data-item-id="${prd.id}">Remove</button>`
-                      : savedStudent ? `<a class="btn btn-secondary btn-sm" href="order-details.html?vendorId=${encodeURIComponent(vendor.id)}&itemId=${encodeURIComponent(prd.id)}">Buy Product</a>`
-                      : `<a class="btn btn-secondary btn-sm" href="signin.html?">Buy Product</a>`
-                      
-                  }
-                </div>
-          `}).join("") || "<p>No products listed.</p>";
+                    ${
+                      isOwner
+                        ? `<button type="button" class="btn-remove-item" data-remove-item data-item-type="product" data-item-id="${prd.id}">Remove</button>`
+                        : savedStudent ? `<a class="btn btn-secondary btn-sm" href="order-details.html?vendorId=${encodeURIComponent(vendor.id)}&itemId=${encodeURIComponent(prd.id)}">Buy Product</a>`
+                        : `<a class="btn btn-secondary btn-sm" href="signin.html?">Buy Product</a>`
+                        
+                    }
+                  </div>
+                `}).join("") || "<p>No products listed.</p>";
       }
 
       // 6. Bind inline Add & Remove handlers when viewed by the owner
@@ -1118,9 +1154,13 @@ async function initVendorProfilePage() {
             });
           });
         });
+
+        reviewsList.hidden = false
       }
     } catch (err) {
       profileContainer.innerHTML = "<p>Network error loading vendor profile.</p>";
+    } finally {
+      setVendorProfileLoading(false);
     }
   }
 
@@ -1161,11 +1201,18 @@ async function initOrderDetailsPage() {
       setText("[data-selected-item]", data.item.name);
       setText("[data-selected-vendor]", data.vendor.name);
       setText("[data-base-price]", formatNaira(data.item.price));
+
+      document.querySelector("[data-item-loading-spinner]").hidden = true;
+      document.querySelector("[data-selected-item-row]").hidden = false;
+      document.querySelector("[data-selected-vendor-row]").hidden = false;
+      document.querySelector("[data-base-price-row]").hidden = false;
+
       if (selectedItem.inStock !== undefined && selectedItem.inStock > 0) {
         setText("[data-in-stock]", selectedItem.inStock);
         quantityInput.max = selectedItem.inStock;
         inStockRow.hidden = false;
       }
+      
       setText("[data-base-price-checkout]", formatNaira(data.item.price));
       setText("[data-service-fee]", formatNaira(SERVICE_FEE));
       setText("[data-total-amount]", formatNaira(data.item.price + SERVICE_FEE));
@@ -1198,8 +1245,8 @@ async function initOrderDetailsPage() {
     console.error("Failed to load catalog item:", err);
   }
 
-  orderForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  setSubmitButtonEventListener(orderForm, async () => {
+    // e.preventDefault();
 
     const student = getStoredStudent();
     const formData = new FormData(orderForm);
@@ -1232,6 +1279,19 @@ async function initOrderDetailsPage() {
       alert("Network error while submitting order.");
     }
   });
+}
+
+function setConfirmationLoading(isLoading) {
+  const skeleton = document.querySelector("[data-confirmation-skeleton]");
+  const content = document.querySelector("[data-confirmation-content]");
+
+  if (skeleton) {
+    skeleton.hidden = !isLoading;
+    skeleton.setAttribute("aria-busy", String(isLoading));
+  }
+  if (content) {
+    content.hidden = isLoading;
+  }
 }
 
 // 5. Confirmation Page (confirmation.html)
@@ -1268,9 +1328,19 @@ async function initConfirmationPage() {
       setText("[data-confirm-fee]", formatNaira(order.serviceFee));
       setText("[data-confirm-total]", formatNaira(order.totalAmount));
       setText("[data-confirm-status]", `${order.status} ${order.status === "Paid" ? "✔" : ""}`);
+
+      const vendorRes = await fetch(`/api/marketplace/vendors/${encodeURIComponent(order.vendorId)}`);
+      const vendorData = await vendorRes.json();
+      if (vendorRes.ok && vendorData.success) {
+        const { vendor } = vendorData;
+        document.querySelector("[data-contact-call]").href = `tel:${vendor.callContact}`;
+        document.querySelector("[data-contact-whatsapp]").href = `https://wa.me/${vendor.whatsappContact}`;
+      }
     }
   } catch (err) {
     console.error("Error loading order confirmation:", err);
+  } finally {
+    setConfirmationLoading(false);
   }
 }
 
@@ -1286,23 +1356,23 @@ function renderRecentOrders() {
     orderListEl.innerHTML =
       (orders || [])
         .map(
-          (ord) => `
-        <div class="order-item">
-          <div class="order-details">
-            <h4>${ord.itemName}</h4>
-            <p>Vendor: ${ord.vendorName}</p>
-            <span class="order-date">Date: ${ord.createdAt ? extractDate(ord.createdAt) : "Just now"} • ${ord.createdAt ? extractTime(ord.createdAt) : "Just now"}</span>
-          </div>
-          <div class="order-status-group">
-            <span class="status-badge">${ord.status}${ord.status === "Paid" ? " ✔" : ""}</span>
-            <a href="confirmation.html?orderId=${encodeURIComponent(ord.orderId)}" class="btn btn-secondary btn-sm">
-              Details
-            </a>
-          </div>
-        </div>
-      `
-        )
-        .join("") || "<p>No orders yet.</p>";
+          (ord) => 
+          `
+            <div class="order-item">
+              <div class="order-details">
+                <h4>${ord.itemName}</h4>
+                <p>Vendor: ${ord.vendorName}</p>
+                <span class="order-date">Date: ${ord.createdAt ? extractDate(ord.createdAt) : "Just now"} • ${ord.createdAt ? extractTime(ord.createdAt) : "Just now"}</span>
+              </div>
+              <div class="order-status-group">
+                <span class="status-badge">${ord.status}${ord.status === "Paid" ? " ✔" : ""}</span>
+                <a href="confirmation.html?orderId=${encodeURIComponent(ord.id)}" class="btn btn-secondary btn-sm">
+                  Details
+                </a>
+              </div>
+            </div>
+          `
+        ).join("") || "<p>No orders yet.</p>";
   }
 
   if (viewAllBtn) {
@@ -1435,6 +1505,19 @@ function initVendorOrdersView(vendor) {
   }
 }
 
+function setDashboardLoading(isLoading) {
+  const skeleton = document.querySelector("[data-dashboard-skeleton]");
+  const content = document.querySelector("[data-dashboard-content]");
+
+  if (skeleton) {
+    skeleton.hidden = !isLoading;
+    skeleton.setAttribute("aria-busy", String(isLoading));
+  }
+  if (content) {
+    content.hidden = isLoading;
+  }
+}
+
 // 6. Student Dashboard Page (dashboard.html)
 async function initDashboardPage() {
   const dashboardContainer = document.querySelector("[data-dashboard-page]");
@@ -1484,15 +1567,23 @@ async function initDashboardPage() {
       }
     }
     const createVendorBtn = document.querySelector("[data-create-vendor-btn]");
+    const opayConnectedEl = document.querySelector("[data-opay-connected-status]");
 
-    if (createVendorBtn && student?.vendorId && data.vendorData) {
+    if (createVendorBtn && data.vendorData) {
       createVendorBtn.textContent = `🏪 ${data.vendorData.name}`;
-      createVendorBtn.href = `vendor-profile.html?vendorId=${encodeURIComponent(student.vendorId)}`;
-      // document.querySelector("[data-add-listing-btn]").hidden = false;
+      createVendorBtn.href = `vendor-profile.html?vendorId=${encodeURIComponent(data.vendorData.id)}`;
     }
     setText("[data-student-matric]", student.matricNumber);
     setText("[data-student-email]", student.email);
     setText("[data-wallet-balance]", `${formatNaira(student.walletBalance)}.00`);
+
+    if (student.opayConnected) {
+      opayConnectedEl.classList.add("price-green");
+      opayConnectedEl.textContent = "Connected";
+    } else {
+      opayConnectedEl.classList.add("price-red");
+      opayConnectedEl.textContent = "Not Connected";
+    }
 
     setText("[data-stat-active]", String(stats.activeOrders));
     setText("[data-stat-completed]", String(stats.completedTransactions));
@@ -1523,7 +1614,85 @@ async function initDashboardPage() {
 
   } catch (err) {
     console.error("Failed to load student dashboard:", err);
+  } finally {
+    setDashboardLoading(false);
   }
+}
+
+function setStatusBoxState(statusBox) {
+  if (statusBox.dataset.statusType === 'success') {
+    statusBox.style.color = "#065f46";
+    statusBox.style.backgroundColor = "#ecfdf5";
+    statusBox.style.borderColor = "#a7f3d0";
+  } else {
+    statusBox.style.color = "#991b1b";
+    statusBox.style.backgroundColor = "#fef2f2";
+    statusBox.style.borderColor = "#fecaca";
+  }
+}
+
+async function resendVerificationEmailInline(email, statusBox, triggerBtn) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (!cleanEmail) {
+    if (statusBox) {
+      statusBox.textContent = "Enter your university email above to resend the link.";
+      statusBox.dataset.statusType = "error";
+      setStatusBoxState(statusBox);
+    }
+    return;
+  }
+
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = "Sending...";
+  }
+
+  try {
+    const res = await fetch("/api/auth/resend-verification", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: cleanEmail })
+    });
+    const data = await res.json();
+
+    if (statusBox) {
+      statusBox.textContent = data.message || "If an unverified account exists for that email, a new verification link has been sent.";
+      statusBox.dataset.statusType = res.ok ? "success" : "error";
+      setStatusBoxState(statusBox);
+    }
+  } catch (_) {
+    if (statusBox) {
+      statusBox.textContent = "Network error while resending verification link.";
+      statusBox.dataset.statusType = "error";
+      setStatusBoxState(statusBox);
+    }
+  }
+}
+
+function renderUnverifiedPrompt(statusBox, message, email) {
+  if (!statusBox) {
+    alert(message || "Please verify your email address before signing in.");
+    return;
+  }
+
+  statusBox.innerHTML = "";
+  statusBox.dataset.statusType = "error";
+  setStatusBoxState(statusBox);
+
+  const text = document.createElement("span");
+  text.textContent = message || "Please verify your email address before signing in.";
+
+  const resendBtn = document.createElement("button");
+  resendBtn.type = "button";
+  resendBtn.className = "inline-resend-btn";
+  resendBtn.textContent = "Resend verification email";
+  resendBtn.addEventListener("click", () => {
+    resendVerificationEmailInline(email, statusBox, resendBtn);
+  });
+
+  statusBox.appendChild(text);
+  statusBox.appendChild(document.createTextNode(" "));
+  statusBox.appendChild(resendBtn);
 }
 
 // 7. Student Sign-In Page (signin.html)
@@ -1534,9 +1703,8 @@ function initSignInPage() {
   const statusBox = document.querySelector("[data-signin-status]");
   const submitBtn = form.querySelector('button[type="submit"]');
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
+  setSubmitButtonEventListener(form, async () => {
+    // e.preventDefault();
 
     const formData = new FormData(form);
 
@@ -1562,6 +1730,10 @@ function initSignInPage() {
       const data = await res.json();
 
       if (!res.ok || !data.success) {
+        if (data.code === "EMAIL_NOT_VERIFIED") {
+          renderUnverifiedPrompt(statusBox, data.message, payload.email);
+          return;
+        }
         if (statusBox) {
           statusBox.textContent = data.message || "Invalid email or password.";
           statusBox.style.color = "#991b1b";
@@ -1597,80 +1769,38 @@ function initSignInPage() {
   });
 }
 
-// 8. Add Product / Service Page (add-listing.html)
-// function initAddListingPage() {
-//   const form = document.querySelector("[data-add-listing-form]");
-//   if (!form) return;
+function populateVendorCategories(selectEl, categories = [], selectedValue = "") {
+  if (!selectEl) return;
 
-//   const statusBox = document.querySelector("[data-listing-status]");
-//   const submitBtn = form.querySelector('button[type="submit"]');
+  // Preserve the placeholder option if present, or clear existing dynamic options
+  const placeholder = selectEl.querySelector('option[value=""]');
+  selectEl.innerHTML = "";
+  if (placeholder) {
+    selectEl.appendChild(placeholder);
+  }
 
-//   // Pre-fill phone if student is signed in
-//   const savedStudent = JSON.parse(localStorage.getItem("campusEhiziStudent") || "null");
-//   const phoneInput = form.querySelector('input[name="phone"]');
-//   if (savedStudent?.phone && phoneInput && !phoneInput.value) {
-//     phoneInput.value = savedStudent.phone;
-//   }
+  const fragment = document.createDocumentFragment();
 
-//   form.addEventListener("submit", async (e) => {
-//     e.preventDefault();
+  for (const category of categories) {
+    const label = typeof category === "string" ? category : category.label;
+    const value = typeof category === "string" ? category : (category.value ?? category.label);
 
-//     const formData = new FormData(form);
-//     const payload = {
-//       businessName: (formData.get("businessName") || "").trim(),
-//       type: formData.get("type"),
-//       category: formData.get("category"),
-//       itemName: (formData.get("itemName") || "").trim(),
-//       price: Number(formData.get("price")),
-//       phone: (formData.get("phone") || "").trim(),
-//       studentId: savedStudent?.id || null,
-//       verified: Boolean(savedStudent?.verified)
-//     };
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
 
-//     if (statusBox) {
-//       statusBox.textContent = "Publishing listing...";
-//       statusBox.style.color = "#065f46";
-//     }
-//     if (submitBtn) submitBtn.disabled = true;
+    if (selectedValue && String(selectedValue) === String(value)) {
+      option.selected = true;
+    }
 
-//     try {
-//       const res = await fetch("/api/marketplace/listings", {
-//         method: "POST",
-//         headers: { "Content-Type": "application/json" },
-//         body: JSON.stringify(payload)
-//       });
-//       const data = await res.json();
+    fragment.appendChild(option);
+  }
 
-//       if (!res.ok || !data.success) {
-//         if (statusBox) {
-//           statusBox.textContent = data.message || "Could not publish listing.";
-//           statusBox.style.color = "#991b1b";
-//         }
-//         return;
-//       }
-
-//       if (statusBox) {
-//         statusBox.textContent = data.message;
-//         statusBox.style.color = "#065f46";
-//       }
-
-//       setTimeout(() => {
-//         window.location.href = `vendor-profile.html?vendorId=${encodeURIComponent(data.vendor.id)}`;
-//       }, 700);
-//     } catch (err) {
-//       if (statusBox) {
-//         statusBox.textContent = "Network error. Please try again.";
-//         statusBox.style.color = "#991b1b";
-//       }
-//     } finally {
-//       if (submitBtn) submitBtn.disabled = false;
-//     }
-//   });
-// }
-
+  selectEl.appendChild(fragment);
+}
 
 // 9. Create Vendor Storefront Page (create-vendor.html)
-function initCreateVendorPage() {
+async function initCreateVendorPage() {
   const form = document.querySelector("[data-create-vendor-form]");
   if (!form) return;
 
@@ -1684,12 +1814,14 @@ function initCreateVendorPage() {
   }
 
   const phoneInput = form.querySelector('input[name="phone"]');
+  const whatsapp = form.querySelector('input[name="whatsapp"]');
   if (savedStudent?.phone && phoneInput && !phoneInput.value) {
     phoneInput.value = savedStudent.phone;
+    whatsapp.value = savedStudent.phone;
   }
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  setSubmitButtonEventListener(form, async () => {
+    // e.preventDefault();
 
     const formData = new FormData(form);
     const payload = {
@@ -1745,6 +1877,11 @@ function initCreateVendorPage() {
       if (submitBtn) submitBtn.disabled = false;
     }
   });
+
+  const res = await fetch("/api/marketplace/categories");
+  const data = await res.json();
+  const categorySelect = document.getElementById("vendorCategory");
+  populateVendorCategories(categorySelect, data.all);
 }
 
 // 10. Student Verification Page (signup.html)
@@ -1930,8 +2067,19 @@ function initVerifierPage() {
   // });
 }
 
+function normalizePhoneInput(raw) {
+  return String(raw || "").replace(/\D/g, "").trim();
+}
+
+function setVendorSettingsStatus(message, type = "") {
+  const statusEl = document.querySelector("[data-vendor-settings-status]");
+  if (!statusEl) return;
+  statusEl.textContent = message;
+  statusEl.dataset.statusType = type;
+}
+
 // 11. Student Profile Page (student-profile.html)
-function initStudentProfilePage() {
+async function initStudentProfilePage() {
   const page = document.querySelector("[data-student-profile-page]");
   if (!page) return;
 
@@ -1939,14 +2087,14 @@ function initStudentProfilePage() {
   const notice = document.querySelector("[data-signed-out-notice]");
   const metaEl = document.querySelector("[data-student-meta]");
   const statusEl = document.querySelector("[data-student-profile-status]");
+
+  const vendorSection = document.querySelector("[data-vendor-settings-section]");
+  const vendorForm = document.querySelector("[data-vendor-settings-form]");
+  const viewLink = document.querySelector("[data-view-storefront-link]");
   if (!form) return;
 
-  let currentStudent = null;
-  try {
-    currentStudent = getStoredStudent();
-  } catch (e) {
-    currentStudent = null;
-  }
+  const currentStudent = getStoredStudent();
+  const currentVendor = getStoredVendor();
 
   if (!currentStudent || (!currentStudent.id && !currentStudent.email)) {
     if (notice) notice.hidden = false;
@@ -1970,8 +2118,26 @@ function initStudentProfilePage() {
   form.querySelector('[name="fullName"]').value = currentStudent.fullName || "";
   form.querySelector('[name="phone"]').value = currentStudent.phone || "";
   form.querySelector('[name="department"]').value = currentStudent.department || "";
-  form.querySelector('[name="level"]').value = currentStudent.level || "";
-  form.querySelector('[name="bio"]').value = currentStudent.bio || "";
+  // form.querySelector('[name="level"]').value = currentStudent.level || "";
+  // form.querySelector('[name="bio"]').value = currentStudent.bio || "";
+
+  if (currentVendor) {
+    vendorSection.hidden = false;
+    vendorForm.querySelector('[name="vendorId"]').value = currentVendor.id;
+    vendorForm.querySelector('[name="vendorName"]').value = currentVendor.name || "";
+    vendorForm.querySelector('[name="callContact"]').value = currentVendor.callContact || "";
+    vendorForm.querySelector('[name="whatsappContact"]').value = currentVendor.whatsappContact || "";
+
+    if (viewLink) {
+      viewLink.href = `vendor-profile.html?vendorId=${encodeURIComponent(currentVendor.id)}`;
+      viewLink.hidden = false;
+    }
+
+    const res = await fetch("/api/marketplace/categories");
+    const data = await res.json();
+    const categorySelect = document.getElementById("vendorCategory");
+    populateVendorCategories(categorySelect, data.all, currentVendor.category);
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1981,9 +2147,7 @@ function initStudentProfilePage() {
     const payload = {
       fullName: (fd.get("fullName") || "").trim(),
       phone: (fd.get("phone") || "").trim(),
-      department: (fd.get("department") || "").trim(),
-      level: (fd.get("level") || "").trim(),
-      bio: (fd.get("bio") || "").trim()
+      department: (fd.get("department") || "").trim()
     };
 
     const studentKey = encodeURIComponent(currentStudent.id || currentStudent.email);
@@ -2009,7 +2173,6 @@ function initStudentProfilePage() {
 
           currentStudent = { ...currentStudent, ...(data.student || payload) };
           saveStoredStudent(currentStudent);
-          // localStorage.setItem("campusEhiziStudent", JSON.stringify(currentStudent));
 
           if (statusEl) {
             statusEl.textContent = data.message || "Profile saved!";
@@ -2025,6 +2188,67 @@ function initStudentProfilePage() {
       "Saving..."
     );
   });
+
+  setSubmitButtonEventListener(vendorForm, async () => {
+    // event.preventDefault();
+
+    // const submitBtn = form.querySelector("[data-save-vendor-btn]");
+
+    const vendorId = String(vendorForm.querySelector('[name="vendorId"]')?.value || "").trim();
+    const name = String(vendorForm.querySelector('[name="vendorName"]')?.value || "").trim();
+    const category = String(vendorForm.querySelector('[name="category"]')?.value || "").trim();
+    const callContact = normalizePhoneInput(vendorForm.querySelector('[name="callContact"]')?.value);
+    const whatsappContact = normalizePhoneInput(vendorForm.querySelector('[name="whatsappContact"]')?.value);
+
+    if (!vendorId) {
+      setVendorSettingsStatus("Storefront ID is missing.", "error");
+      return;
+    }
+
+    if (name.length < 2 || !category) {
+      setVendorSettingsStatus("Please enter a storefront name and select a category.", "error");
+      return;
+    }
+
+    setVendorSettingsStatus("");
+
+    try {
+      const res = await fetch(
+        `/api/marketplace/vendors/${encodeURIComponent(vendorId)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            studentId: currentStudent?.id || null,
+            email: currentStudent?.email || null,
+            name,
+            category,
+            callContact,
+            whatsappContact
+          })
+        }
+      );
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setVendorSettingsStatus(data.message || "Could not update vendor details.", "error");
+        return;
+      }
+
+      if (data.vendor) {
+        vendorForm.querySelector('[name="vendorName"]').value = data.vendor.name || "";
+        vendorForm.querySelector('[name="callContact"]').value = data.vendor.callContact || "";
+        vendorForm.querySelector('[name="whatsappContact"]').value = data.vendor.whatsappContact || "";
+      }
+
+      saveStoredVendor(data.vendor);
+
+      setVendorSettingsStatus("Storefront details updated.", "success");
+    } catch (err) {
+      console.error("Error updating vendor details:", err);
+      setVendorSettingsStatus("Network error while saving storefront details.", "error");
+    }
+  }, "Saving...");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -2037,7 +2261,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initDashboardPage();
   initStudentProfilePage();
   initSignInPage();
-  // initAddListingPage();
   initCreateVendorPage();
   initVerifierPage();
   updateNavbarAuthLink();

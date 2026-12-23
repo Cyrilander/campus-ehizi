@@ -39,13 +39,11 @@ async function initDb() {
       student_id TEXT REFERENCES students(id) ON DELETE CASCADE,
       category TEXT,
       name TEXT NOT NULL,
-      type TEXT NOT NULL DEFAULT 'product',
       rating NUMERIC(3, 2) DEFAULT 0, 
       reviews_count INTEGER DEFAULT 0,
       completed_transactions INTEGER DEFAULT 0,
       verified BOOLEAN DEFAULT FALSE,
       featured BOOLEAN DEFAULT FALSE,
-      top_rated BOOLEAN DEFAULT FALSE,
       call_contact TEXT,
       whatsapp_contact TEXT,
       created_at TIMESTAMPTZ DEFAULT NOW()
@@ -89,6 +87,39 @@ async function initDb() {
       comment TEXT,
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+
+    ALTER TABLE vendors DROP COLUMN IF EXISTS type;
+
+    ALTER TABLE vendors DROP COLUMN IF EXISTS top_rated;
+
+    CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id BIGSERIAL PRIMARY KEY,
+      student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_student ON password_reset_tokens (student_id);
+
+    ALTER TABLE students
+      ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+
+    CREATE TABLE IF NOT EXISTS email_verification_tokens (
+      id BIGSERIAL PRIMARY KEY,
+      student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_email_verification_tokens_student ON email_verification_tokens (student_id);
+    
   `);
 }
 

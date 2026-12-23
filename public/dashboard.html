@@ -28,120 +28,188 @@
 
     <!-- Dashboard Section -->
     <main class="dashboard-section" data-dashboard-page>
-      
-      <!-- User Greeting Banner -->
-      <div class="dashboard-banner">
-        <div class="banner-user-info">
-          <div class="banner-avatar" data-student-avatar></div>
-          <div>
-            <h1 data-student-greeting></h1>
-            <p><span data-student-meta></span> • <span class="badge-verified-inline" data-student-verified></span></p>
+      <!-- Skeleton Loader -->
+      <div class="dashboard-skeleton" data-dashboard-skeleton aria-busy="true" aria-label="Loading dashboard">
+        <div class="dashboard-banner skeleton-banner">
+          <div class="banner-user-info">
+            <div class="skel skel-avatar"></div>
+            <div class="skel-stack">
+              <div class="skel skel-title"></div>
+              <div class="skel skel-meta"></div>
+            </div>
+          </div>
+          <div class="banner-actions">
+            <div class="skel skel-btn"></div>
           </div>
         </div>
-        <div class="banner-actions">
-          <a href="create-vendor.html" class="btn btn-primary banner-btn" data-create-vendor-btn>
-            🏪 Create Vendor Storefront
-          </a>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="skel skel-label"></div>
+            <div class="skel skel-stat"></div>
+          </div>
+          <div class="stat-card">
+            <div class="skel skel-label"></div>
+            <div class="skel skel-stat"></div>
+          </div>
+          <div class="stat-card">
+            <div class="skel skel-label"></div>
+            <div class="skel skel-stat"></div>
+          </div>
+          <div class="stat-card">
+            <div class="skel skel-label"></div>
+            <div class="skel skel-stat"></div>
+          </div>
+        </div>
+
+        <div class="dashboard-content-grid">
+          <div class="dashboard-card">
+            <div class="section-header">
+              <div class="skel skel-heading"></div>
+              <div class="skel skel-link"></div>
+            </div>
+            <div class="skel-order-list">
+              <div class="skel skel-order-row"></div>
+              <div class="skel skel-order-row"></div>
+              <div class="skel skel-order-row"></div>
+            </div>
+          </div>
+
+          <div class="dashboard-card fit-content-height">
+            <div class="skel skel-heading"></div>
+            <div class="skel-stack skel-mt">
+              <div class="skel skel-line"></div>
+              <div class="skel skel-line"></div>
+              <div class="skel skel-line"></div>
+            </div>
+            <div class="wallet-action-box">
+              <div class="skel skel-label"></div>
+              <div class="wallet-balance-row skel-mt-sm">
+                <div class="skel skel-balance"></div>
+                <div class="skel skel-btn-sm"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hydrated Dashboard Content -->
+      <div class="dashboard-section" data-dashboard-content hidden>
+        <!-- Your existing banner, stats-grid, dashboard-content-grid, and vendor-orders-section -->
+        <!-- User Greeting Banner -->
+        <div class="dashboard-banner">
+          <div class="banner-user-info">
+            <div class="banner-avatar" data-student-avatar></div>
+            <div>
+              <h1 data-student-greeting></h1>
+              <p><span data-student-meta></span> • <span class="badge-verified-inline" data-student-verified></span></p>
+            </div>
+          </div>
+          <div class="banner-actions">
+            <a href="create-vendor.html" class="btn btn-primary banner-btn" data-create-vendor-btn>
+              🏪 Create Vendor Storefront
+            </a>
+            
+            <a href="add-listing.html" class="btn btn-secondary banner-btn" data-add-listing-btn hidden>
+              + Post New Listing / Service
+            </a>
+          </div>
+          <!-- <a href="add-listing.html" class="btn btn-primary banner-btn">+ Post New Listing / Service</a> -->
+        </div>
+
+        <!-- Dashboard Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-card-label">Active Orders</span>
+            <span class="stat-card-value" data-stat-active></span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">Completed Transactions</span>
+            <span class="stat-card-value" data-stat-completed></span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">Total Spent</span>
+            <span class="stat-card-value price-red" data-stat-spent></span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">Total Earnings</span>
+            <span class="stat-card-value price-green" data-stat-earnings>100</span>
+          </div>
+        </div>
+
+        <!-- Recent Orders & Activities -->
+        <div class="dashboard-content-grid">
           
-          <a href="add-listing.html" class="btn btn-secondary banner-btn" data-add-listing-btn hidden>
-            + Post New Listing / Service
-          </a>
+          <!-- Active Bookings / Orders -->
+          <div class="dashboard-card">
+            <div class="section-header">
+              <h2 class="section-title">My Recent Orders</h2>
+              <a class="see-all-link" role="button" tabindex="0" data-view-all-orders aria-expanded="false">View all</a>
+            </div>
+            <div class="order-list" data-dashboard-orders></div>
+          </div>
+
+          <!-- Account Verification & OPay Wallet Status -->
+          <div class="dashboard-card fit-content-height">
+            <h2 class="section-title">Account & Payment</h2>
+            
+            <div class="account-status-box">
+              <div class="account-row">
+                <span>Matric Number</span>
+                <strong data-student-matric></strong>
+              </div>
+              <div class="account-row">
+                <span>University Email</span>
+                <strong data-student-email></strong>
+              </div>
+              <div class="account-row">
+                <span>OPay Integration</span>
+                <strong data-opay-connected-status></strong>
+              </div>
+            </div>
+
+            <div class="wallet-action-box">
+              <h3>OPay Wallet Balance</h3>
+              <div class="wallet-balance-row">
+                <span class="balance-amount" data-wallet-balance></span>
+                <button type="button" class="btn btn-primary btn-sm">Fund Wallet</button>
+              </div>
+            </div>
+          </div>
+
         </div>
-        <!-- <a href="add-listing.html" class="btn btn-primary banner-btn">+ Post New Listing / Service</a> -->
+
+        <!-- Vendor Incoming Orders (shown when student has a storefront) -->
+        <section class="vendor-orders-section" data-vendor-orders-section hidden>
+          <div class="vendor-orders-header">
+            <div>
+              <h2 class="section-title">Incoming Orders</h2>
+              <p class="section-subtitle">Orders placed for your storefront</p>
+            </div>
+
+            <div class="order-filter-group">
+              <label for="vendorOrderStatusFilter" class="sr-only">Filter by status</label>
+              <select id="vendorOrderStatusFilter" data-order-status-filter>
+                <option value="all">All Orders</option>
+                <option value="Pending">Pending</option>
+                <!-- <option value="confirmed">Confirmed</option> -->
+                <option value="Paid">Paid</option>
+                <!-- <option value="cancelled">Cancelled</option> -->
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" data-refresh-orders>Refresh</button>
+            </div>
+          </div>
+
+          <div class="vendor-orders-list" data-vendor-orders-list></div>
+        </section>
       </div>
-
-      <!-- Dashboard Stats Grid -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-card-label">Active Orders</span>
-          <span class="stat-card-value" data-stat-active></span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-card-label">Completed Transactions</span>
-          <span class="stat-card-value" data-stat-completed></span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-card-label">Total Spent</span>
-          <span class="stat-card-value price-red" data-stat-spent></span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-card-label">Total Earnings</span>
-          <span class="stat-card-value price-green" data-stat-earnings>100</span>
-        </div>
-      </div>
-
-      <!-- Recent Orders & Activities -->
-      <div class="dashboard-content-grid">
-        
-        <!-- Active Bookings / Orders -->
-        <div class="dashboard-card">
-          <div class="section-header">
-            <h2 class="section-title">My Recent Orders</h2>
-            <a class="see-all-link" role="button" tabindex="0" data-view-all-orders aria-expanded="false">View all</a>
-          </div>
-          <div class="order-list" data-dashboard-orders></div>
-        </div>
-
-        <!-- Account Verification & OPay Wallet Status -->
-        <div class="dashboard-card fit-content-height">
-          <h2 class="section-title">Account & Payment</h2>
-          
-          <div class="account-status-box">
-            <div class="account-row">
-              <span>Matric Number</span>
-              <strong data-student-matric></strong>
-            </div>
-            <div class="account-row">
-              <span>University Email</span>
-              <strong data-student-email></strong>
-            </div>
-            <div class="account-row">
-              <span>OPay Integration</span>
-              <strong class="price-green">Connected (Active)</strong>
-            </div>
-          </div>
-
-          <div class="wallet-action-box">
-            <h3>OPay Wallet Balance</h3>
-            <div class="wallet-balance-row">
-              <span class="balance-amount" data-wallet-balance></span>
-              <button type="button" class="btn btn-primary btn-sm">Fund Wallet</button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Vendor Incoming Orders (shown when student has a storefront) -->
-      <section class="vendor-orders-section" data-vendor-orders-section hidden>
-        <div class="vendor-orders-header">
-          <div>
-            <h2 class="section-title">Incoming Orders</h2>
-            <p class="section-subtitle">Orders placed for your storefront</p>
-          </div>
-
-          <div class="order-filter-group">
-            <label for="vendorOrderStatusFilter" class="sr-only">Filter by status</label>
-            <select id="vendorOrderStatusFilter" data-order-status-filter>
-              <option value="all">All Orders</option>
-              <option value="Pending">Pending</option>
-              <!-- <option value="confirmed">Confirmed</option> -->
-              <option value="Paid">Paid</option>
-              <!-- <option value="cancelled">Cancelled</option> -->
-            </select>
-            <button type="button" class="btn btn-secondary btn-sm" data-refresh-orders>Refresh</button>
-          </div>
-        </div>
-
-        <div class="vendor-orders-list" data-vendor-orders-list></div>
-      </section>
 
     </main>
 
     <!-- Footer -->
     <footer class="footer">
       <p>Student Dashboard. Manage Orders, Track Earnings & Connect Safely.</p>
-      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+      <!-- <p class="powered-by">Powered by <span class="opay-text">OPay</span></p> -->
     </footer>
 
   </div>

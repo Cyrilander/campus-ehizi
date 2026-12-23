@@ -29,7 +29,7 @@
     <main class="form-section">
       <div class="form-card">
         <h2>Join the Trusted Student Marketplace</h2>
-        <p class="form-subtitle">We verify every student using university credentials to keep our marketplace safe and trusted.</p>
+        <p class="form-subtitle">We verify student vendors using university credentials before awarding verified badges, helping keep our marketplace safe and trusted.</p>
 
         <form data-verification-form class="verification-form">
           <div class="form-group">
@@ -77,6 +77,11 @@
             <input type="password" id="password" name="password" placeholder="Create a secure password" minlength="6" required>
           </div>
 
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm password" minlength="6" required>
+          </div>
+
           <!-- New element: inline feedback message target for app.js -->
           <div class="form-status" data-verification-status aria-live="polite"></div>
 
@@ -91,7 +96,7 @@
     <!-- Footer -->
     <footer class="footer">
       <p>Student Verification. Trusted Transactions. Secure Campus Marketplace.</p>
-      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+      <!-- <p class="powered-by">Powered by <span class="opay-text">OPay</span></p> -->
     </footer>
 
   </div>

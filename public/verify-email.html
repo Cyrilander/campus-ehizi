@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Ehizi — Verify Email</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-badge">CE</div>
+        <span class="brand-name">Campus Ehizi</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="signin.html" class="nav-link">Sign In</a>
+      </div>
+    </header>
+
+    <main class="form-section">
+      <div class="form-card">
+        <h2 data-verify-heading>Verifying Your Email...</h2>
+        <p class="form-subtitle" data-verify-subtitle>
+          Please wait a moment while we confirm your university email address.
+        </p>
+
+        <div class="form-status" data-verify-status aria-live="polite"></div>
+
+        <!-- Shown on successful verification -->
+        <div data-verify-success-actions hidden>
+          <a href="signin.html" class="btn btn-primary submit-btn" style="display: block; text-align: center; text-decoration: none;">
+            Continue to Sign In
+          </a>
+        </div>
+
+        <!-- Shown if token is missing, invalid, or expired -->
+        <form data-resend-verification-form class="verification-form" hidden>
+          <div class="form-group">
+            <label for="resendEmail">University Email Address</label>
+            <input
+              type="email"
+              id="resendEmail"
+              name="email"
+              placeholder="amina.yusuf@unijos.edu.ng"
+              required
+            />
+          </div>
+
+          <div class="form-status" data-resend-status aria-live="polite"></div>
+
+          <button type="submit" class="btn btn-primary submit-btn" data-resend-submit>
+            Resend Verification Link
+          </button>
+        </form>
+
+        <div class="form-footer-link">
+          <span>Already verified?</span> <a href="signin.html">Sign In</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const verifyHeading = document.querySelector("[data-verify-heading]");
+    const verifySubtitle = document.querySelector("[data-verify-subtitle]");
+    const verifyStatus = document.querySelector("[data-verify-status]");
+    const successActions = document.querySelector("[data-verify-success-actions]");
+    const resendForm = document.querySelector("[data-resend-verification-form]");
+
+    function showFailureState(message) {
+      if (verifyHeading) verifyHeading.textContent = "Verification Link Expired";
+      if (verifySubtitle) {
+        verifySubtitle.textContent = "Enter your university email below and we'll send you a fresh verification link.";
+      }
+      if (verifyStatus) {
+        verifyStatus.textContent = message;
+        verifyStatus.dataset.statusType = "error";
+      }
+      if (resendForm) resendForm.hidden = false;
+    }
+
+    async function runEmailVerification() {
+      const token = new URLSearchParams(window.location.search).get("token") || "";
+
+      if (!token) {
+        showFailureState("Verification token is missing from this link.");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/auth/verify-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          showFailureState(data.message || "This verification link is invalid or has expired.");
+          return;
+        }
+
+        if (verifyHeading) verifyHeading.textContent = "Email Verified";
+        if (verifySubtitle) verifySubtitle.textContent = "Your university email has been confirmed. You can now sign in to your Campus Ehizi account.";
+        if (verifyStatus) {
+          verifyStatus.textContent = data.message || "Email verified! You can now sign in.";
+          verifyStatus.dataset.statusType = "success";
+        }
+        if (successActions) successActions.hidden = false;
+      } catch (_) {
+        showFailureState("Network error while verifying your email. Please try again.");
+      }
+    }
+
+    resendForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const status = resendForm.querySelector("[data-resend-status]");
+      const submitBtn = resendForm.querySelector("[data-resend-submit]");
+      const email = String(resendForm.email.value || "").trim().toLowerCase();
+
+      if (!email) {
+        status.textContent = "Please enter your university email address.";
+        status.dataset.statusType = "error";
+        return;
+      }
+
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      status.textContent = "";
+
+      try {
+        const res = await fetch("/api/auth/resend-verification", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+
+        status.textContent = data.message || "If an unverified account exists for that email, a new verification link has been sent.";
+        status.dataset.statusType = res.ok ? "success" : "error";
+
+        if (res.ok) {
+          resendForm.reset();
+        }
+      } catch (_) {
+        status.textContent = "Network error while resending verification link.";
+        status.dataset.statusType = "error";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    });
+
+    runEmailVerification();
+  </script>
+</body>
+</html>

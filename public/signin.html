@@ -24,7 +24,7 @@
     <main class="form-section">
       <div class="form-card">
         <h2>Sign In to Campus Ehizi</h2>
-        <p class="form-subtitle">Access your student dashboard, orders, and OPay wallet.</p>
+        <p class="form-subtitle">Access your student dashboard, orders, and wallet.</p>
 
         <form data-signin-form class="verification-form">
           <div class="form-group">
@@ -33,7 +33,10 @@
           </div>
 
           <div class="form-group">
-            <label for="signinPassword">Password</label>
+            <div class="label-row">
+              <label for="signinPassword">Password</label>
+              <a href="forgot-password.html" class="forgot-password-link">Forgot password?</a>
+            </div>
             <input type="password" id="signinPassword" name="password" placeholder="Enter your password" required>
           </div>
 
@@ -43,14 +46,14 @@
         </form>
 
         <div class="form-footer-link">
-          <span>New to Campus Ehizi?</span> <a href="signup.html">Create & Verify Account</a>
+          <span>New to Campus Ehizi?</span> <a href="signup.html">Create Account</a>
         </div>
       </div>
     </main>
 
     <footer class="footer">
       <p>Student Verification. Trusted Transactions. Secure Campus Marketplace.</p>
-      <p class="powered-by">Powered by <span class="opay-text">OPay</span></p>
+      <!-- <p class="powered-by">Powered by <span class="opay-text">OPay</span></p> -->
     </footer>
   </div>
 </body>
