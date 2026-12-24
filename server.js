@@ -50,7 +50,8 @@ async function startServer() {
   }
 
   app.listen(PORT, () => {
-    console.log(`Campus Ehizi server running on http://localhost:${PORT}`);
+    const host = `${process.env.APP_BASE_URL}`;
+    console.log(`Campus Ehizi server running on ${host}`);
   });
 }
 

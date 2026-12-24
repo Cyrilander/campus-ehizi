@@ -637,12 +637,12 @@ function initMarketplacePage() {
   }
 
   if (vendorBottomLink && vendorBottomLinkText) {
-    if (savedStudent && savedVendor.id) {
+    if (savedStudent && savedVendor?.id) {
       vendorBottomLink.hidden = false;
       vendorBottomLink.href = "vendor-profile.html?vendorId=" + encodeURIComponent(savedVendor.id);
       vendorBottomLinkText.textContent = "Manage Store";
 
-    } else if (savedStudent && !savedVendor.id) {
+    } else if (savedStudent && !savedVendor?.id) {
       vendorBottomLink.hidden = false;
       vendorBottomLink.href = "create-vendor.html";
       vendorBottomLinkText.textContent = "Create Store";
@@ -1527,6 +1527,7 @@ async function initDashboardPage() {
   if (signOutBtn) {
     signOutBtn.addEventListener("click", () => {
       localStorage.removeItem(STUDENT_STORAGE_KEY);
+      localStorage.removeItem(VENDOR_STORAGE_KEY);
       window.location.href = "signin.html";
     });
   }
@@ -1611,6 +1612,7 @@ async function initDashboardPage() {
     renderRecentOrders();
 
     initVendorOrdersView(vendorData);
+    if (vendorData) saveStoredVendor(vendorData);
 
   } catch (err) {
     console.error("Failed to load student dashboard:", err);
