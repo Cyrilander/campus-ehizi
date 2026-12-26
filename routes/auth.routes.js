@@ -667,4 +667,67 @@ router.post("/reset-password", async (req, res) => {
   }
 });
 
+// DELETE /api/auth/account/:id 
+router.delete("/account/:id", async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const studentId = String(req.params.id || "").trim();
+    const password = String(req.body?.password || "");
+
+    if (!studentId || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Student ID and current password are required."
+      });
+    }
+
+    const { rows } = await client.query(
+      `SELECT id, password_hash FROM students WHERE id = $1 LIMIT 1`,
+      [studentId]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Student account not found."
+      });
+    }
+
+    if (!verifyPassword(password, rows[0].password_hash)) {
+      return res.status(401).json({
+        success: false,
+        message: "Incorrect password. Account was not deleted."
+      });
+    }
+
+    await client.query("BEGIN");
+
+    // Clean up auth tokens and any owned storefront/listings before removing the student
+    await client.query(`DELETE FROM email_verification_tokens WHERE student_id = $1`, [studentId]);
+    await client.query(`DELETE FROM password_reset_tokens WHERE student_id = $1`, [studentId]);
+    await client.query(`DELETE FROM vendors WHERE student_id = $1`, [studentId]);
+    await client.query(`DELETE FROM students WHERE id = $1`, [studentId]);
+
+    await client.query("COMMIT");
+
+    return res.json({
+      success: true,
+      message: "Your Campus Ehizi account has been permanently deleted."
+    });
+  } catch (err) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (_) {}
+
+    console.error("Error deleting student account:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Could not delete account right now."
+    });
+  } finally {
+    client.release();
+  }
+});
+
 module.exports = router;

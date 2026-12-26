@@ -127,6 +127,47 @@
           </div>
         </form>
       </section>
+
+      <!-- Danger Zone: Self-Delete Account -->
+      <section class="student-settings-form danger-zone-section" data-danger-zone hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Delete Account</h2>
+            <p class="section-subtitle">
+              Permanently delete your Campus Ehizi account, verification tokens, and any vendor storefront you own.
+            </p>
+          </div>
+        </div>
+
+        <form class="verification-form" data-delete-account-form>
+          <div class="form-group">
+            <label for="deleteConfirmPassword">Confirm Your Password</label>
+            <input
+              type="password"
+              id="deleteConfirmPassword"
+              name="password"
+              placeholder="Enter current password to confirm"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" data-delete-ack required />
+              <span>I understand this action cannot be undone and will remove my student profile.</span>
+            </label>
+          </div>
+
+          <p class="form-status" data-delete-status aria-live="polite"></p>
+
+          <div class="profile-form-actions">
+            <button type="submit" class="btn btn-danger" data-delete-account-btn>
+              Delete My Account
+            </button>
+          </div>
+        </form>
+      </section>
     </main>
   </div>
 </body>

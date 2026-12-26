@@ -2093,6 +2093,8 @@ async function initStudentProfilePage() {
   const vendorSection = document.querySelector("[data-vendor-settings-section]");
   const vendorForm = document.querySelector("[data-vendor-settings-form]");
   const viewLink = document.querySelector("[data-view-storefront-link]");
+
+  const selfDeleteZone = document.querySelector("[data-danger-zone]");
   if (!form) return;
 
   const currentStudent = getStoredStudent();
@@ -2101,10 +2103,12 @@ async function initStudentProfilePage() {
   if (!currentStudent || (!currentStudent.id && !currentStudent.email)) {
     if (notice) notice.hidden = false;
     form.hidden = true;
+    selfDeleteZone.hidden = true;
     return;
   }
 
   form.hidden = false;
+  selfDeleteZone.hidden = false;
   if (notice) notice.hidden = true;
 
   if (metaEl) {
@@ -2251,6 +2255,85 @@ async function initStudentProfilePage() {
       setVendorSettingsStatus("Network error while saving storefront details.", "error");
     }
   }, "Saving...");
+
+  const deleteForm = document.querySelector("[data-delete-account-form]");
+
+  setSubmitButtonEventListener(deleteForm, async () => {
+    // e.preventDefault();
+
+    const statusBox = deleteForm.querySelector("[data-delete-status]");
+    // const submitBtn = deleteForm.querySelector("[data-delete-account-btn]");
+    const ackCheckbox = deleteForm.querySelector("[data-delete-ack]");
+    const password = String(deleteForm.password.value || "");
+    const student = getStoredStudent(); 
+
+    if (!student?.id) {
+      if (statusBox) {
+        statusBox.textContent = "Please sign in again before deleting your account.";
+        statusBox.dataset.statusType = "error";
+        setStatusBoxState(statusBox);
+      }
+      return;
+    }
+
+    if (!ackCheckbox?.checked || !password) {
+      if (statusBox) {
+        statusBox.textContent = "Enter your password and confirm permanent deletion.";
+        statusBox.dataset.statusType = "error";
+        setStatusBoxState(statusBox);
+      }
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Delete your Campus Ehizi account permanently? This cannot be undone."
+    );
+    if (!confirmed) return;
+
+    // const originalText = submitBtn.textContent;
+    // submitBtn.disabled = true;
+    // submitBtn.textContent = "Deleting...";
+    if (statusBox) statusBox.textContent = "";
+
+    try {
+      const res = await fetch(`/api/auth/account/${encodeURIComponent(student.id)}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        if (statusBox) {
+          statusBox.textContent = data.message || "Could not delete account.";
+          statusBox.dataset.statusType = "error";
+          setStatusBoxState(statusBox);
+        }
+        return;
+      }
+
+      localStorage.removeItem(STUDENT_STORAGE_KEY);
+      localStorage.removeItem(VENDOR_STORAGE_KEY);
+      delete document.documentElement.dataset.signedIn;
+
+      if (statusBox) {
+        statusBox.textContent = data.message || "Account deleted. Redirecting...";
+        statusBox.dataset.statusType = "success";
+        setStatusBoxState(statusBox);
+      }
+
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 800);
+    } catch (_) {
+      if (statusBox) {
+        statusBox.textContent = "Network error while deleting account.";
+        statusBox.dataset.statusType = "error";
+        setStatusBoxState(statusBox);
+      }
+    } 
+
+  }, "Deleting...");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
